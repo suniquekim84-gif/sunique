@@ -6,6 +6,7 @@
   var state = window.SOStore.load();
   var tab = 'office';
   var workFilter = 'all';
+  var schedRange = 'month';   /* 일정 카드: 이번 달만(기본) / 전체 */
 
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
   var CATS = {
@@ -67,6 +68,16 @@
   }
   function isCat(s, c) { return s.cat === c; }
 
+  /* 이번 달(=오늘 기준 YYYY-MM)에 걸치는 일정인지 — 기간 일정은 시작월·종료월 중 하나만 겹쳐도 포함 */
+  function thisMonth() { return todayStr().slice(0, 7); }
+  function inThisMonth(s) {
+    if (!s || !s.date) return false;
+    var m = thisMonth();
+    var start = s.date.slice(0, 7);
+    var end = (s.endDate || s.date).slice(0, 7);
+    return start <= m && m <= end;
+  }
+
   /* ---------- 오피스 화면 ---------- */
   function todayItems(pend) {
     var t = todayStr();
@@ -83,7 +94,7 @@
     var chipToday = todays.length ? ('오늘 ' + todays[0].short) : '오늘 일정 없음';
     var chipNext = next ? (md(next.date) + ' ' + next.short) : '다음 일정 없음';
 
-    var schedCount = pend.length;
+    var schedCount = pend.filter(inThisMonth).length;   /* 오피스 칩은 이번 달 남은 일정 기준 */
     var lectureCount = pend.filter(function (s) { return isCat(s, 'lecture') || isCat(s, 'work'); }).length;
     var homeCount = state.chores.filter(function (c) { return !c.done; }).length +
       state.kids.filter(function (k) { return !k.done; }).length;
@@ -209,10 +220,17 @@
   }
 
   function scheduleView() {
+    var monthOnly = schedRange === 'month';
     var all = state.schedules.slice().sort(sortSched);
+    if (monthOnly) all = all.filter(inThisMonth);
     var pending = all.filter(function (s) { return !s.done; });
     var done = all.filter(function (s) { return s.done; });
     var left = state.reminders.filter(function (r) { return !r.done; }).length;
+    var monthNo = parseYmd(todayStr()).getMonth() + 1;
+    var hint = monthOnly ? (monthNo + '월 ' + pending.length + '개') : (pending.length + '개 남음');
+    var emptyMsg = monthOnly
+      ? '이번 달 남은 일정이 없어요. 아래에서 바로 추가하거나 ‘전체’로 이후 일정을 볼 수 있어요.'
+      : '남은 일정이 없어요. 아래에서 바로 추가할 수 있어요.';
 
     var out = [];
     var lastMonth = '';
@@ -225,17 +243,21 @@
       }
       out.push(schedRow(s));
     });
-    if (!pending.length) out.push('<p class="empty-line">남은 일정이 없어요. 아래에서 바로 추가할 수 있어요.</p>');
+    if (!pending.length) out.push('<p class="empty-line">' + esc(emptyMsg) + '</p>');
     if (done.length) {
       out.push('<p class="month-line muted">완료한 일정 ' + done.length + '개</p>');
       out.push(done.map(schedRow).join(''));
     }
 
-    return '<div class="split">' +
+    return '<div class="tabs2 range-row" role="group" aria-label="일정 범위">' +
+        '<button type="button" class="filter' + (monthOnly ? ' is-active' : '') + '" data-act="sched-range" data-r="month">이번 달</button>' +
+        '<button type="button" class="filter' + (schedRange === 'all' ? ' is-active' : '') + '" data-act="sched-range" data-r="all">전체</button>' +
+      '</div>' +
+      '<div class="split">' +
       '<section class="card">' +
         '<div class="card-head">' +
           '<span class="card-title">SCHEDULE · 일정</span>' +
-          '<span class="card-hint">' + pending.length + '개 남음</span>' +
+          '<span class="card-hint">' + esc(hint) + '</span>' +
         '</div>' +
         '<div class="list">' + out.join('') + '</div>' +
         '<form class="addform" data-form="sched">' +
@@ -562,6 +584,7 @@
 
       if (act === 'go') { setTab(t.getAttribute('data-tab')); return; }
       if (act === 'filter') { workFilter = t.getAttribute('data-f'); render(); return; }
+      if (act === 'sched-range') { schedRange = t.getAttribute('data-r') === 'all' ? 'all' : 'month'; render(); return; }
       if (act === 'lock') { if (window.SOLock) window.SOLock.lock(); return; }
 
       var s;

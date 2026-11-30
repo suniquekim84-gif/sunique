@@ -26,10 +26,8 @@ window.SOSeed = {
   ],
 
   reminders: [
-    { id: 'r1', due: '2026-11-30', time: '15:00', title: '업비트 BLUR 거래지원 종료', short: '오늘 15:00 업비트 종료', detail: '오늘 15:00에 BLUR 거래지원이 끝나요. 필요하면 미리 정리하세요.', done: false },
     { id: 'r2', due: '2026-12-07', title: '건강검진 시각 확인 & 금식', short: '건강검진 시각 확인', detail: '12/14 오전 검진 — 병원에 정확한 시각을 확인하고, 전날 저녁부터 금식 준비.', done: false },
-    { id: 'r3', due: '2026-12-27', time: '05:00', title: '인천공항 장기주차장 예약', short: '12/27 05:00 주차장 예약', detail: '출국 45일 전 오전 5시에 열려요. 알람 맞춰 두고 바로 예약.', done: false },
-    { id: 'r4', due: '2026-12-01', title: 'Claude Pro 결제수단 · Google One 환불 점검', short: 'Claude Pro 결제수단 점검', detail: 'Claude Pro 결제수단을 확인하고, Google One 환불(₩20,173)이 들어왔는지 확인하세요.', done: false }
+    { id: 'r3', due: '2026-12-27', time: '05:00', title: '인천공항 장기주차장 예약', short: '12/27 05:00 주차장 예약', detail: '출국 45일 전 오전 5시에 열려요. 알람 맞춰 두고 바로 예약.', done: false }
   ],
 
   lectureChecks: {},
