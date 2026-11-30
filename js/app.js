@@ -353,7 +353,7 @@
     return '<div class="mini-row study-mini' + (done ? ' is-done' : '') + '">' +
       '<button type="button" class="check sm" data-act="toggle-kbs" aria-label="KBS 한국어능력시험 오늘 공부 체크">✓</button>' +
       '<span class="mini-time">📖</span>' +
-      '<span class="mini-title">KBS 한국어능력시험 한 페이지 풀기</span>' +
+      '<span class="mini-title">KBS 한국어능력시험 공부</span>' +
       '<span class="kbs-badge' + (done ? ' done' : '') + '">' + (done ? '완료' : '오늘 할 일') + '</span>' +
     '</div>';
   }

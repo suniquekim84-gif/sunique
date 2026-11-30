@@ -919,7 +919,7 @@ a { color: inherit; }
 }
 .study-mini .kbs-badge.done { color: #3A7A58; background: #E4F3E9; }
 .study-mini.is-done .mini-title { text-decoration: line-through; color: #B3A795; }
-.study-mini .mini-title { white-space: normal; overflow: visible; line-height: 1.35; }
+.study-mini .mini-title { white-space: normal; overflow: visible; line-height: 1.35; word-break: keep-all; }
 
 /* ---------- 호주 ---------- */
 .au-card { background: linear-gradient(165deg, #FFFDF6 0%, #FFF6DF 60%, #FBEBC6 100%); border-color: #F3E3BE; }
