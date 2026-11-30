@@ -98,6 +98,129 @@
     return DIG_CHECK_LISTS.reduce(function (n, p) { return n + digCount(p).left; }, 0);
   }
 
+  /* ---------- 🎬 오늘 클립 챌린지 · 🧵 스레드 쿠파스 도우미 ---------- */
+  function won(n) {
+    return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+  }
+
+  /* 네이버 오늘 클립 챌린지 — 주간 미션: 동영상 3개(+2개) · 게시물 5개(+4개), 단계마다 2,000원 */
+  var CLIP_KINDS = {
+    video: { label: '동영상', ico: '🎬', base: 3, max: 5, pts: 2000 },
+    post:  { label: '게시물', ico: '📝', base: 5, max: 9, pts: 2000 }
+  };
+  var CLIP_WEEK_MAX_PTS = 8000;   /* 동영상 4,000 + 게시물 4,000 */
+
+  function clipStore() {
+    if (!state.digital || typeof state.digital !== 'object') state.digital = {};
+    var c = state.digital.clip;
+    if (!c || typeof c !== 'object') { state.digital.clip = { weeks: {} }; c = state.digital.clip; }
+    if (!c.weeks || typeof c.weeks !== 'object') c.weeks = {};
+    return c;
+  }
+  function clipCount(n) {
+    n = Math.round(+n);
+    return (!isFinite(n) || n < 0) ? 0 : n;
+  }
+  /* 네이버 주차는 일~토 기준이라 주 시작을 일요일로 잡습니다. */
+  function weekKey(d) {
+    var x = startOfDay(d || new Date());
+    x.setDate(x.getDate() - x.getDay());
+    return ymd(x);
+  }
+  function weekRange(key) {
+    var s = parseYmd(key);
+    var e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6);
+    return { start: s, end: e };
+  }
+  function weekLabel(key) {
+    var r = weekRange(key);
+    return (r.start.getMonth() + 1) + '/' + r.start.getDate() + ' ~ ' + (r.end.getMonth() + 1) + '/' + r.end.getDate();
+  }
+  function clipWeek(key) {
+    var weeks = clipStore().weeks;
+    var w = weeks[key];
+    if (!w || typeof w !== 'object') { w = { video: 0, post: 0 }; weeks[key] = w; }
+    w.video = clipCount(w.video);
+    w.post = clipCount(w.post);
+    if (typeof w.memo !== 'string') w.memo = '';
+    return w;
+  }
+  function clipPts(kind, n) {
+    var cfg = CLIP_KINDS[kind];
+    if (!cfg) return 0;
+    n = clipCount(n);
+    return (n >= cfg.base ? cfg.pts : 0) + (n >= cfg.max ? cfg.pts : 0);
+  }
+  function clipWeekPts(w) { return clipPts('video', w.video) + clipPts('post', w.post); }
+  /* 이번 달에 걸치는 주(주 시작~토요일이 이번 달과 겹침)를 이번 달 기록으로 봅니다. */
+  function clipMonthKeys() {
+    var m = thisMonth();
+    return Object.keys(clipStore().weeks).filter(function (k) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return false;
+      return k.slice(0, 7) <= m && ymd(weekRange(k).end).slice(0, 7) >= m;
+    }).sort();
+  }
+  function clipMonthPts() {
+    return clipMonthKeys().reduce(function (n, k) { return n + clipWeekPts(clipWeek(k)); }, 0);
+  }
+
+  /* 스레드 다이어트 쿠파스 — 하루 3번 */
+  var COUPAS_SLOTS = [
+    { time: '09:00', name: '아침 · 식단·간식', ico: '🍳' },
+    { time: '13:30', name: '낮 · 운동기구', ico: '🏋️' },
+    { time: '20:00', name: '저녁 · 미용·보조', ico: '🧴' }
+  ];
+
+  function coupasStore() {
+    if (!state.digital || typeof state.digital !== 'object') state.digital = {};
+    var c = state.digital.coupas;
+    if (!c || typeof c !== 'object') { state.digital.coupas = { days: {} }; c = state.digital.coupas; }
+    if (!c.days || typeof c.days !== 'object') c.days = {};
+    return c;
+  }
+  /* 날짜별 3칸 체크 — 날짜가 바뀌면 새 날짜 키로 오늘 체크가 새로 시작됩니다. */
+  function coupasDay(key) {
+    var c = coupasStore();
+    var src = c.days[key];
+    var out = [];
+    for (var i = 0; i < COUPAS_SLOTS.length; i++) out.push(!!(src && src[i]));
+    if (!Array.isArray(src) || src.length !== out.length) c.days[key] = out;
+    return out;
+  }
+  function coupasLeftToday() {
+    return coupasDay(todayStr()).filter(function (v) { return !v; }).length;
+  }
+
+  /* 📖 KBS 한국어능력시험 공부 — 날짜별 체크 · 매일 한 페이지라도 풀기 */
+  function kbsStore() {
+    if (!state.study || typeof state.study !== 'object') state.study = {};
+    var s = state.study.kbs;
+    if (!s || typeof s !== 'object') { state.study.kbs = { days: {} }; s = state.study.kbs; }
+    if (!s.days || typeof s.days !== 'object') s.days = {};
+    return s;
+  }
+  function kbsDone(key) { return !!(kbsStore().days[key]); }
+  function kbsTotal() {
+    var days = kbsStore().days;
+    return Object.keys(days).filter(function (k) { return days[k]; }).length;
+  }
+  /* 오늘 아직 안 했으면 어제까지의 연속 일수로 보여 줍니다. */
+  function kbsStreak() {
+    var d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+    if (!kbsDone(ymd(d))) d.setDate(d.getDate() - 1);
+    var n = 0;
+    while (kbsDone(ymd(d)) && n < 3650) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function kbsWeekDone() {
+    var n = 0;
+    for (var k = 0; k < 7; k++) {
+      var d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() - k);
+      if (kbsDone(ymd(d))) n++;
+    }
+    return n;
+  }
+
   /* 업로드 기록 사이 간격(최근 3회 평균) */
   function uploadGap(log) {
     if (log.length < 2) return '';
@@ -141,8 +264,8 @@
 
     var schedCount = pend.filter(inThisMonth).length;   /* 오피스 칩은 이번 달 남은 일정 기준 */
     var lectureCount = pend.filter(function (s) { return isCat(s, 'lecture') || isCat(s, 'work'); }).length;
-    var homeCount = state.chores.filter(function (c) { return !c.done; }).length;   /* 오늘 아이들 체크 제거 — 생활 할 일만 */
-    var digitalCount = digLeft();
+    var homeCount = state.chores.filter(function (c) { return !c.done; }).length + (kbsDone(todayStr()) ? 0 : 1);   /* 생활 할 일 + 오늘 공부 */
+    var digitalCount = digLeft() + coupasLeftToday();   /* 디지털 체크 + 오늘 남은 쿠파스 */
     var auCount = state.au.filter(function (a) { return !a.done; }).length + state.memos.length;
 
     var parts = [
@@ -221,7 +344,18 @@
         (todays.length
           ? todays.map(function (s) { return miniRow(s); }).join('')
           : '<p class="empty-line">오늘은 비어 있어요. 여유로운 하루 보내세요.</p>') +
+        kbsMini() +
       '</section>';
+  }
+
+  function kbsMini() {
+    var done = kbsDone(todayStr());
+    return '<div class="mini-row study-mini' + (done ? ' is-done' : '') + '">' +
+      '<button type="button" class="check sm" data-act="toggle-kbs" aria-label="KBS 한국어능력시험 오늘 공부 체크">✓</button>' +
+      '<span class="mini-time">📖</span>' +
+      '<span class="mini-title">KBS 한국어능력시험 한 페이지 풀기</span>' +
+      '<span class="kbs-badge' + (done ? ' done' : '') + '">' + (done ? '완료' : '오늘 할 일') + '</span>' +
+    '</div>';
   }
 
   function miniRow(s) {
@@ -481,6 +615,48 @@
     '</section>';
   }
 
+  /* ---------- 📖 KBS 한국어능력시험 공부 카드 (집·생활) ---------- */
+  function kbsCard() {
+    var today = todayStr();
+    var done = kbsDone(today);
+    var total = kbsTotal();
+    var streak = kbsStreak();
+    var wk = kbsWeekDone();
+
+    var strip = '';
+    for (var k = 6; k >= 0; k--) {
+      var dd = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() - k);
+      var kk = ymd(dd);
+      var on = kbsDone(kk);
+      strip += '<div class="cp-day' + (kk === today ? ' is-today' : '') + (on ? ' is-full' : '') + '">' +
+        '<span class="cp-w">' + WEEK[dd.getDay()] + '</span>' +
+        '<span class="cp-dots"><i class="' + (on ? 'on' : '') + '"></i></span>' +
+      '</div>';
+    }
+
+    return '<section class="card kbs-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">📖 KBS 한국어능력시험</span>' +
+        '<span class="card-hint">누적 ' + total + '일</span>' +
+      '</div>' +
+      '<p class="dig-sub">매일 한 페이지라도 풀기 · 에듀윌 2027 한권끝장</p>' +
+      '<button type="button" class="kbs-today' + (done ? ' is-done' : '') + '" data-act="toggle-kbs" aria-pressed="' + (done ? 'true' : 'false') + '">' +
+        '<span class="kbs-check">✓</span>' +
+        '<span class="kbs-info">' +
+          '<b>오늘 한 페이지 풀기</b>' +
+          '<small>' + esc(dateLong(today)) + ' · ' + (done ? '완료했어요' : '아직이에요') + '</small>' +
+        '</span>' +
+        '<span class="kbs-state">' + (done ? '완료' : '체크') + '</span>' +
+      '</button>' +
+      '<div class="kbs-stats">' +
+        '<span>🔥 연속 <b>' + streak + '일</b></span>' +
+        '<span>이번 주 <b>' + wk + '/7</b></span>' +
+        '<span>누적 <b>' + total + '일</b></span>' +
+      '</div>' +
+      '<div class="cp-week kbs-week">' + strip + '</div>' +
+    '</section>';
+  }
+
   function homeView() {
     var events = pendSchedules().filter(function (s) { return isCat(s, 'family'); }).slice(0, 6);
     var choresLeft = state.chores.filter(function (c) { return !c.done; }).length;
@@ -500,6 +676,7 @@
       '</section>' +
 
       '<div class="stack">' +
+        kbsCard() +
         '<section class="card">' +
           '<div class="card-head">' +
             '<span class="card-title">HOME · 생활 할 일</span>' +
@@ -645,6 +822,128 @@
       '</form>';
   }
 
+  /* ---------- 🎬 오늘 클립 챌린지 카드 ---------- */
+  function clipRow(kind) {
+    var cfg = CLIP_KINDS[kind];
+    var n = clipWeek(weekKey())[kind];
+    var extra = cfg.max - cfg.base;
+    var tone = n >= cfg.max ? 'done' : (n >= cfg.base ? 'base' : 'todo');
+    var stateText = tone === 'done'
+      ? '주간 미션 + 추가혜택 완료'
+      : (tone === 'base'
+          ? cfg.base + '개 달성 · ' + (cfg.max - n) + '개 더 올리면 +2,000원'
+          : (cfg.base - n) + '개 더 올리면 2,000원');
+    var segs = '';
+    for (var i = 1; i <= cfg.max; i++) segs += '<i class="cs' + (i <= n ? ' on' : '') + '"></i>';
+
+    return '<div class="clip-row tone-' + tone + '">' +
+      '<div class="clip-top">' +
+        '<span class="clip-name">' + cfg.ico + ' ' + cfg.label + '</span>' +
+        '<span class="clip-num"><b>' + n + '</b> / ' + cfg.max + '</span>' +
+      '</div>' +
+      '<p class="clip-state">' + esc(stateText) + '</p>' +
+      '<div class="clip-bar">' + segs + '</div>' +
+      '<div class="clip-marks">' +
+        '<span class="clip-pill' + (n >= cfg.base ? ' on' : '') + '">기본 ' + cfg.base + '개 · 2,000원</span>' +
+        '<span class="clip-pill' + (n >= cfg.max ? ' on' : '') + '">추가 ' + extra + '개 · +2,000원</span>' +
+      '</div>' +
+      '<div class="clip-ctrl">' +
+        '<button type="button" class="clip-step" data-act="clip-step" data-kind="' + kind + '" data-step="-1" aria-label="' + cfg.label + ' 하나 줄이기">−</button>' +
+        '<span class="clip-count">' + n + '</span>' +
+        '<button type="button" class="clip-step plus" data-act="clip-step" data-kind="' + kind + '" data-step="1" aria-label="' + cfg.label + ' 하나 늘리기">+</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function clipCard() {
+    var key = weekKey();
+    var w = clipWeek(key);
+    var nowPts = clipWeekPts(w);
+    var monthPts = clipMonthPts();
+    var r = weekRange(key);
+    var rangeText = (r.start.getMonth() + 1) + '/' + r.start.getDate() + ' (' + WEEK[r.start.getDay()] + ') ~ ' +
+      (r.end.getMonth() + 1) + '/' + r.end.getDate() + ' (' + WEEK[r.end.getDay()] + ')';
+
+    var hist = clipMonthKeys().slice().reverse().map(function (k) {
+      var ww = clipWeek(k);
+      var pts = clipWeekPts(ww);
+      return '<div class="clip-hist' + (k === key ? ' is-now' : '') + '">' +
+        '<span class="ch-when">' + esc(weekLabel(k)) + (k === key ? '<b>이번 주</b>' : '') + '</span>' +
+        '<span class="ch-num">🎬 ' + ww.video + ' · 📝 ' + ww.post + '</span>' +
+        '<span class="ch-pts">' + (pts ? won(pts) : '–') + '</span>' +
+        (ww.memo ? '<p class="ch-memo">' + esc(ww.memo) + '</p>' : '') +
+      '</div>';
+    }).join('');
+
+    return '<section class="card clip-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">CLIP · 오늘 클립 챌린지</span>' +
+        '<span class="card-hint">월 최대 2.4만원</span>' +
+      '</div>' +
+      '<div class="clip-guide">' +
+        '<p class="cg-a">주간 미션 + 추가혜택 완료 시</p>' +
+        '<p class="cg-b">ⓝ pay 포인트 <b>월 최대 2.4만원</b></p>' +
+        '<p class="cg-c">익월 말 지급 · 주차별 예산 소진 주의</p>' +
+      '</div>' +
+      '<div class="clip-week">' +
+        '<span class="cw-label">이번 주 <b>' + esc(rangeText) + '</b></span>' +
+        '<button type="button" class="clip-reset" data-act="clip-reset">🔄 새 주 시작(초기화)</button>' +
+      '</div>' +
+      clipRow('video') +
+      clipRow('post') +
+      '<div class="clip-total">' +
+        '<span>이번 주 <b>' + won(nowPts) + '</b> / ' + won(CLIP_WEEK_MAX_PTS) + '</span>' +
+        '<span>이번 달 누적 <b>' + won(monthPts) + '</b></span>' +
+      '</div>' +
+      '<p class="clip-sec">이번 달 주차 기록</p>' +
+      (hist || '<p class="empty-line">아직 기록이 없어요. 개수를 올리면 주차별로 남아요.</p>') +
+      '<form class="inline-add" data-form="clip-memo">' +
+        '<input type="text" name="memo" placeholder="이번 주 메모 (선택 · 예: 게시물만 채움)" maxlength="60" value="' + esc(w.memo) + '">' +
+        '<button type="submit" aria-label="메모 저장">💾</button>' +
+      '</form>' +
+      '<p class="clip-foot">네이버 앱의 주차(일~토) 기준 · 올린 개수를 직접 세어 +/- 로 맞춰 주세요</p>' +
+    '</section>';
+  }
+
+  /* ---------- 🧵 스레드 다이어트 쿠파스 카드 ---------- */
+  function coupasCard() {
+    var today = todayStr();
+    var d = coupasDay(today);
+    var done = d.filter(Boolean).length;
+
+    var rows = COUPAS_SLOTS.map(function (s, i) {
+      return '<li class="' + (d[i] ? 'is-done' : '') + '">' +
+        '<button type="button" class="check sm" data-act="coupas-toggle" data-i="' + i + '" aria-label="' + esc(s.name) + ' 게시 완료 체크">✓</button>' +
+        '<span class="cp-time">' + s.time + '</span>' +
+        '<span class="cp-name">' + s.ico + ' ' + esc(s.name) + '</span>' +
+        '<span class="cp-tag' + (d[i] ? ' done' : '') + '">' + (d[i] ? '게시 완료' : '확인 후 게시') + '</span>' +
+      '</li>';
+    }).join('');
+
+    var strip = '';
+    for (var k = 6; k >= 0; k--) {
+      var dd = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() - k);
+      var kk = ymd(dd);
+      var arr = coupasDay(kk);
+      strip += '<div class="cp-day' + (kk === today ? ' is-today' : '') + (arr.filter(Boolean).length === arr.length ? ' is-full' : '') + '">' +
+        '<span class="cp-w">' + WEEK[dd.getDay()] + '</span>' +
+        '<span class="cp-dots">' + arr.map(function (v) { return '<i class="' + (v ? 'on' : '') + '"></i>'; }).join('') + '</span>' +
+      '</div>';
+    }
+
+    return '<section class="card coupas-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">THREAD · 다이어트 쿠파스</span>' +
+        '<span class="card-hint">오늘 ' + done + '/' + COUPAS_SLOTS.length + '</span>' +
+      '</div>' +
+      '<p class="dig-sub">하루 3번 · 초안·단축링크 확인 후 게시 · 대가성 문구 포함</p>' +
+      '<p class="cp-topic">주제 · 식단·간식 · 운동기구 · 미용·보조</p>' +
+      '<ul class="cp-list">' + rows + '</ul>' +
+      '<div class="cp-week">' + strip + '</div>' +
+      '<p class="cp-foot">날짜가 바뀌면 오늘 체크가 새로 시작돼요</p>' +
+    '</section>';
+  }
+
   function digitalView() {
     var y = state.digital.youtube;
     var log = y.log.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
@@ -662,7 +961,8 @@
     var nomadDone = np.done + npl.done + nw.done;
     var nomadTotal = np.total + npl.total + nw.total;
 
-    return '<div class="split">' +
+    return '<div class="dig-top">' + clipCard() + coupasCard() + '</div>' +
+      '<div class="split">' +
       '<div class="stack">' +
         '<section class="card dig-card">' +
           '<div class="card-head">' +
@@ -683,6 +983,7 @@
               '<button type="submit" class="btn-add">목표일 저장</button>' +
             '</div>' +
           '</form>' +
+          '<p class="dig-sub">팬튜브 · 취미 채널 — 수익화 목표는 두지 않아요</p>' +
         '</section>' +
 
         '<section class="card">' +
@@ -748,10 +1049,11 @@
 
         '<section class="card">' +
           '<div class="card-head">' +
-            '<span class="card-title">PIPELINE · 콘텐츠 · 수익</span>' +
+            '<span class="card-title">PIPELINE · 수익화 시작</span>' +
             '<span class="card-hint">' + npl.done + '/' + npl.total + '</span>' +
           '</div>' +
-          digChecks('nomad.pipeline', '콘텐츠·수익 할 일 추가') +
+          '<p class="dig-sub">유튜브는 팬튜브 · 수익화는 쿠파스 루틴과 오늘 클립 챌린지로 시작해요</p>' +
+          digChecks('nomad.pipeline', '수익화 · 콘텐츠 할 일 추가') +
         '</section>' +
 
         '<section class="card">' +
@@ -789,6 +1091,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
       b.classList.toggle('is-active', b.getAttribute('data-tab') === tab);
     });
+    renderedDay = todayStr();
     window.SOStore.save(state);
   }
 
@@ -866,6 +1169,42 @@
         case 'toggle-dig': {
           var digItems = digListAt(t.getAttribute('data-list'));
           s = find(digItems, id); if (s) s.done = !s.done;
+          break;
+        }
+        case 'clip-step': {
+          var kind = t.getAttribute('data-kind');
+          var cfg = CLIP_KINDS[kind];
+          if (!cfg) return;
+          var wk = clipWeek(weekKey());
+          var step = Math.round(+t.getAttribute('data-step')) || 0;
+          var next = clipCount(wk[kind]) + step;
+          wk[kind] = next < 0 ? 0 : (next > cfg.max ? cfg.max : next);
+          break;
+        }
+        case 'clip-reset': {
+          if (!window.confirm('이번 주 동영상·게시물 개수를 0으로 초기화할까요?\n지난 주 기록은 그대로 남아요.')) {
+            e.preventDefault();
+            return;
+          }
+          var w0 = clipWeek(weekKey());
+          w0.video = 0;
+          w0.post = 0;
+          break;
+        }
+        case 'coupas-toggle': {
+          var slot = Math.round(+t.getAttribute('data-i'));
+          if (!(slot >= 0 && slot < COUPAS_SLOTS.length)) return;
+          var todayKey = todayStr();
+          var boxes = coupasDay(todayKey);
+          boxes[slot] = !boxes[slot];
+          coupasStore().days[todayKey] = boxes;
+          break;
+        }
+        case 'toggle-kbs': {
+          var kbsKey = todayStr();
+          var days = kbsStore().days;
+          if (days[kbsKey]) delete days[kbsKey];
+          else days[kbsKey] = true;
           break;
         }
         case 'del-dig': {
@@ -958,6 +1297,8 @@
       digListAt(form.getAttribute('data-list')).unshift({ id: uid('d'), text: noteText });
     } else if (kind === 'dig-goal') {
       state.digital.youtube.goal = String(fd.get('goal') || '').trim();
+    } else if (kind === 'clip-memo') {
+      clipWeek(weekKey()).memo = String(fd.get('memo') || '').trim().slice(0, 60);
     } else if (kind === 'dig-log') {
       var logTitle = String(fd.get('title') || '').trim();
       if (!logTitle) return;
@@ -977,6 +1318,18 @@
   });
 
   document.addEventListener('DOMContentLoaded', render);
+
+  /* 날짜가 바뀐 뒤에 앱을 다시 열면 오늘 체크(쿠파스 · KBS 공부)가 새 날짜로 시작되게 합니다. */
+  var renderedDay = todayStr();
+  function refreshIfNewDay() {
+    if (todayStr() === renderedDay) return;
+    render();
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) refreshIfNewDay();
+  });
+  window.addEventListener('focus', refreshIfNewDay);
+
   if (document.readyState !== 'loading') render();
 
   if ('serviceWorker' in navigator) {

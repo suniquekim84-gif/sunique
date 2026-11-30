@@ -682,6 +682,245 @@ a { color: inherit; }
 .part-btn.wide { grid-column: 1 / -1; }
 .mini-row .del { flex: 0 0 auto; }
 
+/* ---------- 🎬 오늘 클립 챌린지 · 🧵 쿠파스 · 📖 KBS 공부 ---------- */
+.dig-top { display: grid; gap: 16px; margin-bottom: 16px; }
+
+.clip-card { background: linear-gradient(168deg, #FFFFFF 0%, #F7FAFE 58%, #EAF2FC 100%); border-color: #DAE6F5; }
+.clip-guide {
+  margin: 2px 0 12px;
+  padding: 12px 13px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #EFF5FF, #F4F0FF);
+  border: 1px solid #E1E7F9;
+  text-align: center;
+}
+.clip-guide .cg-a { margin: 0; font-size: 11.5px; font-weight: 800; color: #6F7FA8; }
+.clip-guide .cg-b { margin: 3px 0 0; font-size: 15px; font-weight: 800; color: #2C3E63; letter-spacing: -0.02em; }
+.clip-guide .cg-b b { color: #2447A8; }
+.clip-guide .cg-c { margin: 5px 0 0; font-size: 11px; font-weight: 700; color: #8E97AD; line-height: 1.45; }
+.clip-week { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 2px 10px; }
+.cw-label { font-size: 12px; font-weight: 700; color: #7E8FA3; }
+.cw-label b { color: #2F4055; }
+.clip-reset {
+  border: 1px solid #D9E3F2;
+  background: #fff;
+  color: #5E7292;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.clip-reset:active { background: #F1F6FE; }
+.clip-row {
+  border: 1px solid #E6EDF7;
+  background: #fff;
+  border-radius: 18px;
+  padding: 12px 12px 9px;
+  margin-bottom: 9px;
+}
+.clip-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.clip-name { font-size: 14px; font-weight: 800; color: #2F4055; letter-spacing: -0.02em; }
+.clip-num { font-size: 12px; font-weight: 800; color: #9AA8BC; white-space: nowrap; }
+.clip-num b { font-size: 19px; color: #2F4A6B; letter-spacing: -0.03em; }
+.clip-num em { font-style: normal; color: #A9B6C8; }
+.clip-state { margin: 2px 0 8px; font-size: 11.5px; font-weight: 700; color: #8A98AB; }
+.clip-row.tone-base .clip-state { color: #2E6BA8; }
+.clip-row.tone-done .clip-state { color: #2E7A55; }
+.clip-bar { display: flex; gap: 3px; }
+.clip-bar .cs { flex: 1; height: 9px; border-radius: 3px; background: #EDF1F7; }
+.clip-bar .cs.on { background: linear-gradient(180deg, #93BAE9, #5B8FD1); }
+.clip-marks { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; }
+.clip-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #AAB6C6;
+  background: #F5F8FC;
+  border-radius: 999px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+.clip-pill.on { background: #E4EFFB; color: #2E6BA8; }
+.clip-ctrl { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.clip-step {
+  width: 34px;
+  height: 32px;
+  border-radius: 11px;
+  border: 1px solid #DDE7F4;
+  background: #F8FBFF;
+  color: #4E6C93;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.clip-step.plus { background: #2F4A6B; border-color: #2F4A6B; color: #fff; }
+.clip-step:active { transform: scale(0.95); }
+.clip-count { min-width: 24px; text-align: center; font-size: 14px; font-weight: 800; color: #2F4055; }
+.clip-total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 11px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #F6FAFF;
+  border: 1px dashed #DCE7F6;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7E8FA3;
+}
+.clip-total b { color: #2F4A6B; }
+.clip-sec { margin: 14px 4px 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; color: #A7B4C6; }
+.clip-hist {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: #FBFCFE;
+  border: 1px solid #EDF2F9;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7E8FA3;
+  margin-bottom: 5px;
+}
+.clip-hist.is-now { background: #F1F7FF; border-color: #DCE7F6; }
+.ch-when { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ch-when b {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #fff;
+  background: #5B8FD1;
+  border-radius: 999px;
+  padding: 2px 6px;
+}
+.ch-num { margin-left: auto; white-space: nowrap; }
+.ch-pts { min-width: 46px; text-align: right; color: #2F4A6B; font-weight: 800; white-space: nowrap; }
+.ch-memo { flex: 0 0 100%; margin: 1px 0 0; font-size: 11px; font-weight: 700; color: #93A0B2; }
+.clip-foot { margin: 8px 4px 2px; font-size: 10.5px; font-weight: 700; color: #A9B4C4; line-height: 1.5; }
+
+.coupas-card { background: linear-gradient(168deg, #FFFFFF 0%, #FBF8F3 55%, #F7EFE5 100%); border-color: #F0E4D4; }
+.cp-topic { margin: -2px 0 9px; font-size: 11.5px; font-weight: 800; color: #B0894F; }
+.cp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.cp-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  background: #fff;
+  border: 1px solid #F1E7DA;
+}
+.cp-list li.is-done { background: #F8FBF8; border-color: #DDEDE2; }
+.cp-time { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #B0894F; }
+.cp-list li.is-done .cp-time { color: #A8BEAF; }
+.cp-name { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 800; color: #453B30; letter-spacing: -0.02em; }
+.cp-list li.is-done .cp-name { color: #A3B4A8; text-decoration: line-through; }
+.cp-tag {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 800;
+  color: #A98454;
+  background: #FBF0DF;
+  border-radius: 999px;
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+.cp-tag.done { color: #3A7A58; background: #E4F3E9; }
+.cp-week { display: flex; gap: 6px; margin-top: 12px; }
+.cp-day {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 7px 0 6px;
+  border-radius: 11px;
+  background: #FFFDF9;
+  border: 1px solid #F2E8DA;
+}
+.cp-day.is-today { background: #FFF6E6; border-color: #F0D9AC; }
+.cp-day.is-full { background: #EFF8F1; border-color: #D9EBDD; }
+.cp-day.is-today.is-full { background: #FFF6E6; border-color: #F0D9AC; }
+.cp-w { font-size: 10px; font-weight: 800; color: #B0A08A; }
+.cp-day.is-today .cp-w { color: #A5762A; }
+.cp-dots { display: flex; gap: 2px; }
+.cp-dots i { width: 5px; height: 5px; border-radius: 50%; background: #E7DCC9; }
+.cp-dots i.on { background: #E9A93C; }
+.cp-foot { margin: 9px 2px 0; font-size: 10.5px; font-weight: 700; color: #B3A794; }
+
+/* 📖 KBS 한국어능력시험 공부 */
+.kbs-card { background: linear-gradient(168deg, #FFFFFF 0%, #FCFAF3 55%, #F7F1E1 100%); border-color: #EFE6D1; }
+.kbs-today {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid #E8DCC3;
+  background: #FFFDF7;
+  text-align: left;
+}
+.kbs-today.is-done { background: #F4FAF5; border-color: #D6E9DB; }
+.kbs-check {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  border: 1.6px solid #DBCFB9;
+  background: #fff;
+  color: transparent;
+  font-size: 15px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.kbs-today.is-done .kbs-check { background: var(--green); border-color: var(--green); color: #fff; }
+.kbs-info { flex: 1; min-width: 0; }
+.kbs-info b { display: block; font-size: 14px; font-weight: 800; color: #3D342B; letter-spacing: -0.02em; }
+.kbs-info small { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: #A2947F; }
+.kbs-state {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #A5762A;
+  background: #FBEFD8;
+  border-radius: 999px;
+  padding: 3px 8px;
+}
+.kbs-today.is-done .kbs-state { color: #3A7A58; background: #E4F3E9; }
+.kbs-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #8C8171;
+}
+.kbs-stats span { background: #FFFCF4; border: 1px solid #F0E6D2; border-radius: 999px; padding: 4px 9px; }
+.kbs-stats b { color: #6A5837; }
+.kbs-week .cp-dots i { width: 6px; height: 6px; }
+.kbs-week .cp-dots i.on { background: #4FB477; }
+.study-mini .kbs-badge {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #A5762A;
+  background: #FBEFD8;
+  border-radius: 999px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+.study-mini .kbs-badge.done { color: #3A7A58; background: #E4F3E9; }
+.study-mini.is-done .mini-title { text-decoration: line-through; color: #B3A795; }
+.study-mini .mini-title { white-space: normal; overflow: visible; line-height: 1.35; }
+
 /* ---------- 호주 ---------- */
 .au-card { background: linear-gradient(165deg, #FFFDF6 0%, #FFF6DF 60%, #FBEBC6 100%); border-color: #F3E3BE; }
 .au-hero { display: flex; align-items: center; gap: 12px; position: relative; padding: 4px 4px 8px; }
@@ -820,6 +1059,7 @@ html.is-locked .app { display: none; }
   .camp-grid { grid-template-columns: 1fr 1fr; gap: 18px; }
   .part-btn { padding: 13px 14px; font-size: 14.5px; }
   .split { grid-template-columns: 1.18fr 0.82fr; align-items: start; gap: 18px; }
+  .dig-top { grid-template-columns: 1.12fr 0.88fr; align-items: start; gap: 18px; }
   .lec-grid { grid-template-columns: 1fr 1fr; }
   .pin { font-size: 13px; padding: 8px 13px 8px 10px; }
   .pin-ico { font-size: 14px; }

@@ -84,10 +84,62 @@
     if (!rem) saved.reminders.push(clone(CHECKUP_CALL_REM));
   }
 
+  /* 2026-12-01: 💻 디지털 탭에 🎬 오늘 클립 챌린지 · 🧵 스레드 쿠파스를 추가했습니다.
+     이미 열어 둔 기기의 저장본에는 이 두 묶음이 없으므로 기본값({ weeks:{}, days:{} })만 채우고,
+     youtube·nomad·일정·알림·메모 등 기존 저장 내용은 그대로 둡니다.
+     쿠파스 날짜별 체크는 최근 60일만 남기고 오래된 날짜 키를 정리합니다. */
+  var COUPAS_KEEP_DAYS = 60;
+
+  function fillDigitalExtras(saved, seed) {
+    var d = saved.digital;
+    if (!d || typeof d !== 'object') return;
+    if (!d.clip || typeof d.clip !== 'object') d.clip = clone(seed.digital.clip);
+    if (!d.clip.weeks || typeof d.clip.weeks !== 'object') d.clip.weeks = {};
+    if (!d.coupas || typeof d.coupas !== 'object') d.coupas = clone(seed.digital.coupas);
+    if (!d.coupas.days || typeof d.coupas.days !== 'object') d.coupas.days = {};
+
+    var days = d.coupas.days;
+    Object.keys(days).forEach(function (k) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) delete days[k];
+    });
+    var cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - COUPAS_KEEP_DAYS);
+    var cut = cutoff.getFullYear() + '-' + ('0' + (cutoff.getMonth() + 1)).slice(-2) + '-' + ('0' + cutoff.getDate()).slice(-2);
+    Object.keys(days).forEach(function (k) {
+      if (k < cut) delete days[k];
+    });
+  }
+
+  /* 2026-12-01: 유튜브는 팬튜브 · 취미 채널이라 수익화 목표를 두지 않습니다.
+     그래서 기본 파이프라인의 '유튜브 수익화 조건 확인'(p1)을 빼고, 수익화는 쿠파스 루틴과
+     네이버 오늘 클립 챌린지로 시작하는 자리를 새로 넣습니다. 이미 열어 둔 기기에도 한 번 반영합니다. */
+  var NOMAD_DROP_IDS = ['p1'];
+  var NOMAD_NEW_ITEMS = [
+    { id: 'p5', text: '쿠파스 루틴 자리잡기 (스레드 다이어트 · 하루 3회)', done: false },
+    { id: 'p6', text: '네이버 오늘 클립 챌린지 주간 미션 채우기 (동영상 3+2 · 게시물 5+4)', done: false }
+  ];
+
+  function nomadMonetizationRoutine(saved) {
+    var d = saved.digital;
+    if (!d || !d.nomad) return;
+    if (!Array.isArray(d.nomad.pipeline)) d.nomad.pipeline = [];
+    var pipeline = d.nomad.pipeline.filter(function (x) {
+      return !x || NOMAD_DROP_IDS.indexOf(x.id) === -1;
+    });
+    NOMAD_NEW_ITEMS.forEach(function (it) {
+      var exists = pipeline.some(function (x) {
+        return x && (x.id === it.id || String(x.text || '').indexOf(it.text.slice(0, 8)) === 0);
+      });
+      if (!exists) pipeline.push(clone(it));
+    });
+    d.nomad.pipeline = pipeline;
+  }
+
   var MIGRATIONS = [
     { id: 'drop-mail-reminders-2026-11-30', run: dropMailReminders },
     { id: 'sister-birthday-to-memorial-2026-11-30', run: sisterBirthdayToMemorial },
-    { id: 'add-checkup-call-2026-12-01', run: addCheckupCall }
+    { id: 'add-checkup-call-2026-12-01', run: addCheckupCall },
+    { id: 'nomad-monetization-routine-2026-12-01', run: nomadMonetizationRoutine }
   ];
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -134,6 +186,13 @@
         });
         if (typeof saved.digital.youtube.goal !== 'string') saved.digital.youtube.goal = '';
       }
+      /* 2026-12-01: 클립 챌린지 · 쿠파스 묶음이 없으면 채웁니다 (기존 값은 유지). */
+      fillDigitalExtras(saved, seed);
+
+      /* 2026-12-01: 📖 KBS 한국어능력시험 공부 — 날짜별 체크만 있으면 됩니다. */
+      if (!saved.study || typeof saved.study !== 'object') saved.study = clone(seed.study);
+      if (!saved.study.kbs || typeof saved.study.kbs !== 'object') saved.study.kbs = clone(seed.study.kbs);
+      if (!saved.study.kbs.days || typeof saved.study.kbs.days !== 'object') saved.study.kbs.days = {};
     }
     migrate(saved);
     save(saved);
