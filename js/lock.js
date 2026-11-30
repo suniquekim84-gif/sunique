@@ -7,12 +7,12 @@
 (function () {
   'use strict';
 
-  var FLAG_KEY = 'seonjeong.office.lock.v1';
+  var FLAG_KEY = 'seonjeong.office.lock.v2';
   var FLAG_OK = 'ok';
   var SALT = 'seonjeong-office';
   var PIN_LEN = 4;
-  var PIN_SHA256 = 'c499e3bf05c897d5741bcc59e6a6ab44fcc23b770f14ade74718c99f15bcb107';
-  var PIN_FALLBACK = '2f51b2d0';
+  var PIN_SHA256 = '3c1e899b368eed89f50a0c155175ca33cd3ec95f0d389ec05c8ac764b90f5a50';
+  var PIN_FALLBACK = '2f51ae8a';
 
   var input = '';
   var busy = false;

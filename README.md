@@ -25,9 +25,10 @@ secretary-office/
 
 ## 잠금
 
-- PIN은 **0718** 네 자리.
+- PIN은 **0613** 네 자리. (2026-11-30에 0718에서 변경)
 - 코드에는 평문이 없고 `sha256('seonjeong-office:' + PIN)` 값만 있습니다.
-- 한 번 풀면 `localStorage`의 `seonjeong.office.lock.v1`에 `ok`가 남아 그 기기에서는 계속 열립니다.
+- 한 번 풀면 `localStorage`의 `seonjeong.office.lock.v2`에 `ok`가 남아 그 기기에서는 계속 열립니다.
+- PIN을 바꿀 때는 `js/lock.js`의 `PIN_SHA256`·`PIN_FALLBACK`과 함께 `FLAG_KEY`의 버전(`v2` → `v3`)을 올립니다. 그래야 예전 PIN으로 열어 둔 기기도 새 PIN을 다시 묻습니다.
 - 화면 아래 **지금 잠그기**로 다시 잠글 수 있습니다.
 
 ## 저장
@@ -72,6 +73,8 @@ GitHub 저장소 → Settings → Pages → Source: **Deploy from a branch / mai
 아이콘·지도 이미지 경로가 모두 상대 경로라 하위 폴더 배포에서도 그대로 동작합니다.
 
 ## 확인한 것 (2026-11-30)
+
+- 비밀번호를 `0718` → `0613`으로 변경(잠금 키 `v2`, 캐시 `seonjeong-office-v2`). `0718` 거절·`0613` 잠금 해제 확인
 
 - 390px(모바일) · 1024px(태블릿)에서 오피스와 네 탭 모두 가로 넘침 없음
 - PIN 오답 → 잠금 유지 · 정답 → 열림 · 새로고침 후에도 열림 유지
