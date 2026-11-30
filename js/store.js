@@ -54,9 +54,40 @@
     }
   }
 
+  /* 2026-12-01: 12/14 건강검진을 12/7(월)이나 12/11(금)로 옮기는 전화를 12/1 09:00에 걸기로 했습니다.
+     기본 데이터에 넣은 일정·알림이 이미 열어 둔 기기의 저장본에도 한 번씩 들어가도록 합니다.
+     이미 있는 항목·사용자가 추가한 일정·메모·체크는 그대로 둡니다. */
+  var CHECKUP_CALL_RE = /건강검진\s*예약\s*변경/;
+  var CHECKUP_CALL_SCHED = {
+    id: 's19', date: '2026-12-01', time: '09:00',
+    title: '건강검진 예약 변경 전화 (12/7 또는 12/11)',
+    short: '건강검진 변경 전화 09:00', cat: 'personal',
+    note: '12/14 예정 건강검진을 12/7(월)이나 12/11(금)로 변경 전화하기', done: false
+  };
+  var CHECKUP_CALL_REM = {
+    id: 'r5', due: '2026-12-01', time: '09:00',
+    title: '건강검진 예약 변경 전화 (12/7 또는 12/11)',
+    short: '건강검진 변경 전화',
+    detail: '12/14 예정 건강검진을 12/7(월)이나 12/11(금)로 변경 전화하기', done: false
+  };
+
+  function addCheckupCall(saved) {
+    if (!Array.isArray(saved.schedules)) saved.schedules = [];
+    if (!Array.isArray(saved.reminders)) saved.reminders = [];
+    var sched = saved.schedules.some(function (x) {
+      return x && (x.id === CHECKUP_CALL_SCHED.id || CHECKUP_CALL_RE.test(String(x.title || '')));
+    });
+    if (!sched) saved.schedules.push(clone(CHECKUP_CALL_SCHED));
+    var rem = saved.reminders.some(function (x) {
+      return x && (x.id === CHECKUP_CALL_REM.id || CHECKUP_CALL_RE.test(String(x.title || '')));
+    });
+    if (!rem) saved.reminders.push(clone(CHECKUP_CALL_REM));
+  }
+
   var MIGRATIONS = [
     { id: 'drop-mail-reminders-2026-11-30', run: dropMailReminders },
-    { id: 'sister-birthday-to-memorial-2026-11-30', run: sisterBirthdayToMemorial }
+    { id: 'sister-birthday-to-memorial-2026-11-30', run: sisterBirthdayToMemorial },
+    { id: 'add-checkup-call-2026-12-01', run: addCheckupCall }
   ];
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }

@@ -6,6 +6,7 @@
 window.SOSeed = {
   schedules: [
     { id: 's01', date: '2026-11-30', time: '13:50', title: '비대면 서울창일초', short: '서울창일초 13:50', cat: 'lecture', note: '오후 1시 50분 비대면 강의', done: false },
+    { id: 's19', date: '2026-12-01', time: '09:00', title: '건강검진 예약 변경 전화 (12/7 또는 12/11)', short: '건강검진 변경 전화 09:00', cat: 'personal', note: '12/14 예정 건강검진을 12/7(월)이나 12/11(금)로 변경 전화하기', done: false },
     { id: 's02', date: '2026-12-01', time: '14:00', endTime: '16:00', title: '평택 디지털안전지도사 11회 북부', short: '평택 11회 북부', cat: 'lecture', note: '', done: false },
     { id: 's03', date: '2026-12-02', time: '14:00', endTime: '16:00', title: '평택 디지털안전지도사 11회 남부', short: '평택 11회 남부', cat: 'lecture', note: '', done: false },
     { id: 's04', date: '2026-12-03', time: '11:00', title: '미용실', short: '미용실 11:00', cat: 'personal', note: '', done: false },
@@ -26,6 +27,7 @@ window.SOSeed = {
   ],
 
   reminders: [
+    { id: 'r5', due: '2026-12-01', time: '09:00', title: '건강검진 예약 변경 전화 (12/7 또는 12/11)', short: '건강검진 변경 전화', detail: '12/14 예정 건강검진을 12/7(월)이나 12/11(금)로 변경 전화하기', done: false },
     { id: 'r2', due: '2026-12-07', title: '건강검진 시각 확인 & 금식', short: '건강검진 시각 확인', detail: '12/14 오전 검진 — 병원에 정확한 시각을 확인하고, 전날 저녁부터 금식 준비.', done: false },
     { id: 'r3', due: '2026-12-27', time: '05:00', title: '인천공항 장기주차장 예약', short: '12/27 05:00 주차장 예약', detail: '출국 45일 전 오전 5시에 열려요. 알람 맞춰 두고 바로 예약.', done: false }
   ],
