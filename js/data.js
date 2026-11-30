@@ -16,7 +16,7 @@ window.SOSeed = {
     { id: 's09', date: '2026-12-11', allDay: true, title: '남편생일', short: '남편생일', cat: 'family', note: '', done: false },
     { id: 's10', date: '2026-12-14', time: '09:00', timeLabel: '오전', title: '건강검진', short: '건강검진 (오전)', cat: 'personal', note: '정확한 시각 확인 필요 · 금식 준비', done: false },
     { id: 's11', date: '2026-12-15', endDate: '2026-12-17', allDay: true, title: '나은 시험', short: '나은 시험 12/15~17', cat: 'family', note: '12월 15일 ~ 17일', done: false },
-    { id: 's12', date: '2026-12-17', allDay: true, title: '언니생일', short: '언니생일', cat: 'family', note: '', done: false },
+    { id: 's12', date: '2026-12-16', allDay: true, title: '납골당 방문', short: '납골당 방문 (엄마와)', cat: 'family', note: '12/16(수) · 어머님과 함께 · 12/17은 언니 생일이라 조용히 기억하는 날', done: false },
     { id: 's13', date: '2026-12-18', time: '16:15', title: '혁진이 정형외과', short: '혁진 정형외과 16:15', cat: 'family', note: '', done: false },
     { id: 's14', date: '2026-12-27', time: '05:00', title: '인천공항 장기주차장 예약', short: '인천공항 주차장 05:00', cat: 'travel', note: '호주 출국 45일 전 오픈 — 12/27 05:00', done: false },
     { id: 's15', date: '2026-12-31', allDay: true, title: '혁진 종업식', short: '혁진 종업식', cat: 'family', note: '', done: false },
@@ -42,7 +42,7 @@ window.SOSeed = {
 
   chores: [
     { id: 'c1', text: '남편생일(12/11) 선물 미리 보기', done: false },
-    { id: 'c2', text: '언니생일(12/17) 연락 · 선물', done: false },
+    { id: 'c2', text: '납골당 방문 준비 (12/16 · 엄마와)', done: false },
     { id: 'c3', text: '건강검진 전날 금식 준비', done: false },
     { id: 'c4', text: '호주 여행 짐 목록 초안 잡기', done: false }
   ],
@@ -61,6 +61,107 @@ window.SOSeed = {
 
   memos: [
     { id: 'm1', title: '호주 여행 메모', body: '확정된 항공권 · 숙소 정보를 여기에 적어 두세요.\n2/10 08:00 인천 출국 → 20:30 멜버른 도착\n2/22 21:55 시드니 출발 → 2/23 06:35 입국', createdAt: '2026-11-30T09:00:00' }
+  ],
+
+  /* 💻 디지털 — 유튜브 업로드 관리 · 디지털 노마드 (2026-11-30 추가)
+     실제 채널 정보나 통계는 넣지 않습니다. 직접 적는 체크리스트·기록·메모만 둡니다. */
+  digital: {
+    youtube: {
+      goal: '',            /* 다음 업로드 목표일 (YYYY-MM-DD) */
+      log: [],             /* 업로드 기록 { id, date, title } */
+      checklist: [
+        { id: 'y1', text: '기획 · 대본 (주제, 한 줄 후킹)', done: false },
+        { id: 'y2', text: '촬영 (조명 · 마이크 · 배경)', done: false },
+        { id: 'y3', text: '편집 (컷 · 자막 · BGM)', done: false },
+        { id: 'y4', text: '썸네일 · 제목 · 설명 · 태그', done: false },
+        { id: 'y5', text: '업로드 · 고정 댓글 · 커뮤니티 공지', done: false }
+      ],
+      ideas: []
+    },
+    nomad: {
+      prep: [
+        { id: 'n1', text: '여권 유효기간 · 비자/체류 조건 확인', done: false },
+        { id: 'n2', text: '노트북 · 마이크 · 카메라 장비 점검', done: false },
+        { id: 'n3', text: '해외 결제 카드 · 정산 계좌 준비', done: false },
+        { id: 'n4', text: '여행자보험 · 건강 준비', done: false },
+        { id: 'n5', text: '장기 체류 숙소 · 코워킹 후보 정리', done: false }
+      ],
+      pipeline: [
+        { id: 'p1', text: '유튜브 수익화 조건 확인 (구독자 · 시청시간)', done: false },
+        { id: 'p2', text: '콘텐츠 캘린더 (월 몇 편 올릴지 정하기)', done: false },
+        { id: 'p3', text: '강의 · 컨설팅 문의 받을 창구 만들기', done: false },
+        { id: 'p4', text: '디지털 상품(전자책 · 템플릿) 후보 정하기', done: false }
+      ],
+      workspace: [
+        { id: 'w1', text: '화상회의 툴 · 계정 정리 (Zoom · Meet)', done: false },
+        { id: 'w2', text: '클라우드 백업 · 파일 정리 규칙', done: false },
+        { id: 'w3', text: '시간대 맞춘 강의 · 미팅 일정 규칙', done: false },
+        { id: 'w4', text: '인터넷 · 유심/eSIM · 백업 회선', done: false }
+      ],
+      memos: []
+    }
+  }
+};
+
+/* 겨울방학 캠프 공고 (표시 전용) — 2026-11-30 1차 조사 기준.
+   매일 09:30 예약 작업이 새 공고·접수 오픈을 확인하고, 바뀌면 이 목록도 함께 고칩니다. */
+window.SOCamps = {
+  checkedAt: '2026-11-30',
+  kids: [
+    {
+      name: '혁진',
+      tag: '초3 · 과학 · 코딩 · 로봇',
+      items: [
+        {
+          name: '화성 유앤아이센터 겨울학기',
+          badge: '12/7 오픈', tone: 'soon',
+          when: '12/7 09:00 선착순',
+          cost: '5만 원 + 재료비',
+          note: '창의융합 사이언스 · 컴퓨터와 친구되기',
+          url: 'https://hswf.or.kr/fmcs/22'
+        },
+        {
+          name: '서울로봇인공지능과학관 라임 윈터스쿨',
+          badge: '12/1 오픈', tone: 'soon',
+          when: '12/1 10:00 접수 · 1/12~22',
+          cost: '4~6만 원',
+          note: '초1~3 로봇 · 메이킹반 · 창동역',
+          url: 'https://science.seoul.go.kr/RAIM/bbsctt/list.do?key=2304100021&menuTy=sc_edu&sc_custom1=now'
+        }
+      ],
+      waiting: ['국립과천과학관', '화성 방학탐구생활', '동탄청소년문화의집', '화성오산 공유학교', '수원 · 용인 재단']
+    },
+    {
+      name: '나은',
+      tag: '중1 · 영어 · 학습',
+      items: [
+        {
+          name: '경기미래교육 양평캠퍼스 4기',
+          badge: '접수중', tone: 'open',
+          when: '2/1~5 · 중등 20명 선착순',
+          cost: '경기도민 40만 원',
+          note: '원어민 체험 영어 · 경기도민 대상',
+          url: 'https://forms.gle/SCNmmBDiop3D2SZr6'
+        },
+        {
+          name: '청심모티캠프',
+          badge: '모집중', tone: 'open',
+          when: '1/10~17 · 가평',
+          cost: '160만 원 · 단기 80~100만 원',
+          note: '진로 · 자기주도 학습',
+          url: 'https://moticamp.co.kr/camp'
+        },
+        {
+          name: '위캔캠프 서울대 멘토링',
+          badge: '모집중', tone: 'open',
+          when: '2박 3일 · 얼리버드 11/30까지',
+          cost: '65만 원 (이후 75만 원)',
+          note: '서울대 멘토링',
+          url: 'https://www.wecancamp.net'
+        }
+      ],
+      waiting: []
+    }
   ]
 };
 

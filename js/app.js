@@ -1,5 +1,5 @@
 /* 선정 비서실 — 화면 그리기와 동작
-   오피스(허브) · 일정·알림 · 강의·업무 · 집·생활 · 호주·메모 */
+   오피스(허브) · 일정·알림 · 강의·업무 · 집·생활 · 호주·메모 · 디지털 */
 (function () {
   'use strict';
 
@@ -68,6 +68,51 @@
   }
   function isCat(s, c) { return s.cat === c; }
 
+  /* ---------- 💻 디지털 도우미 ---------- */
+  /* 'youtube.checklist'처럼 점으로 이어진 경로의 배열을 읽습니다. */
+  function digListAt(path) {
+    var keys = String(path).split('.');
+    var node = state.digital;
+    for (var i = 0; i < keys.length - 1; i++) {
+      if (!node || typeof node !== 'object') return [];
+      node = node[keys[i]];
+    }
+    var last = keys[keys.length - 1];
+    if (!node || typeof node !== 'object') return [];
+    if (!Array.isArray(node[last])) node[last] = [];
+    return node[last];
+  }
+
+  var DIG_CHECK_LISTS = ['youtube.checklist', 'nomad.prep', 'nomad.pipeline', 'nomad.workspace'];
+
+  function digCount(list) {
+    var items = digListAt(list);
+    return {
+      done: items.filter(function (x) { return x.done; }).length,
+      total: items.length,
+      left: items.filter(function (x) { return !x.done; }).length
+    };
+  }
+
+  function digLeft() {
+    return DIG_CHECK_LISTS.reduce(function (n, p) { return n + digCount(p).left; }, 0);
+  }
+
+  /* 업로드 기록 사이 간격(최근 3회 평균) */
+  function uploadGap(log) {
+    if (log.length < 2) return '';
+    var ds = log.map(function (x) { return x.date; }).filter(Boolean).sort();
+    var gaps = [];
+    for (var i = 1; i < ds.length; i++) {
+      var g = Math.round((parseYmd(ds[i]) - parseYmd(ds[i - 1])) / 86400000);
+      if (g > 0) gaps.push(g);
+    }
+    if (!gaps.length) return '';
+    var recent = gaps.slice(-3);
+    var avg = Math.round(recent.reduce(function (a, b) { return a + b; }, 0) / recent.length);
+    return '최근 간격 평균 ' + avg + '일';
+  }
+
   /* 이번 달(=오늘 기준 YYYY-MM)에 걸치는 일정인지 — 기간 일정은 시작월·종료월 중 하나만 겹쳐도 포함 */
   function thisMonth() { return todayStr().slice(0, 7); }
   function inThisMonth(s) {
@@ -96,15 +141,16 @@
 
     var schedCount = pend.filter(inThisMonth).length;   /* 오피스 칩은 이번 달 남은 일정 기준 */
     var lectureCount = pend.filter(function (s) { return isCat(s, 'lecture') || isCat(s, 'work'); }).length;
-    var homeCount = state.chores.filter(function (c) { return !c.done; }).length +
-      state.kids.filter(function (k) { return !k.done; }).length;
+    var homeCount = state.chores.filter(function (c) { return !c.done; }).length;   /* 오늘 아이들 체크 제거 — 생활 할 일만 */
+    var digitalCount = digLeft();
     var auCount = state.au.filter(function (a) { return !a.done; }).length + state.memos.length;
 
     var parts = [
       { key: 'work', ico: '🎤', label: '강의·업무', cnt: lectureCount, cls: 'lav' },
       { key: 'schedule', ico: '🔔', label: '일정·알림', cnt: schedCount, cls: 'yel' },
       { key: 'home', ico: '🏠', label: '집·생활', cnt: homeCount, cls: 'grn' },
-      { key: 'au', ico: '✈️', label: '호주·메모', cnt: auCount, cls: 'blu' }
+      { key: 'au', ico: '✈️', label: '호주·메모', cnt: auCount, cls: 'blu' },
+      { key: 'digital', ico: '💻', label: '디지털', cnt: digitalCount, cls: 'sky', wide: true }
     ];
 
     var nextRem = state.reminders.filter(function (r) { return !r.done; })
@@ -121,17 +167,17 @@
       '<div class="office-grid">' +
         '<section class="hero">' +
           '<p class="eyebrow">WORKSPACE</p>' +
-          '<h2>선정 님, 오늘 챙길<br><span class="mark">4개 파트</span>가 준비돼 있어요</h2>' +
+          '<h2>선정 님, 오늘 챙길<br><span class="mark">5개 파트</span>가 준비돼 있어요</h2>' +
           '<p class="sub">지도 위 핀을 누르면 그 자리의 파트가 바로 열려요.</p>' +
           '<div class="chips">' +
-            '<span class="chip"><i class="c-green"></i>가동 4파트</span>' +
+            '<span class="chip"><i class="c-green"></i>가동 5파트</span>' +
             '<span class="chip"><i class="c-amber"></i>' + esc(chipToday) + '</span>' +
             '<span class="chip"><i class="c-red"></i>' + esc(chipNext) + '</span>' +
           '</div>' +
           noteHtml +
           '<div class="grid2">' +
             parts.map(function (p) {
-              return '<button type="button" class="part-btn" data-act="go" data-tab="' + p.key + '">' +
+              return '<button type="button" class="part-btn' + (p.wide ? ' wide' : '') + '" data-act="go" data-tab="' + p.key + '">' +
                 '<span class="pi ' + p.cls + '">' + p.ico + '</span>' +
                 '<span class="pl">' + p.label + '</span>' +
                 '<span class="cnt">' + p.cnt + '</span>' +
@@ -142,7 +188,7 @@
 
         '<section class="card map-card">' +
           '<div class="card-head">' +
-            '<span class="card-title">OFFICE MAP · 4 ROOMS</span>' +
+            '<span class="card-title">OFFICE MAP · 5 ROOMS</span>' +
             '<span class="card-hint">핀을 눌러 이동</span>' +
           '</div>' +
           '<div class="map-wrap">' +
@@ -159,8 +205,11 @@
             '<button type="button" class="pin pin-home" data-act="go" data-tab="home" style="left:73%;top:63%">' +
               '<span class="pin-ico">🏠</span><span class="pin-tx">집·생활</span><i class="pin-dot c-green"></i>' +
             '</button>' +
+            '<button type="button" class="pin pin-digital" data-act="go" data-tab="digital" style="left:46%;top:21%">' +
+              '<span class="pin-ico">💻</span><span class="pin-tx">디지털</span><i class="pin-dot c-sky"></i>' +
+            '</button>' +
           '</div>' +
-          '<p class="map-foot">4개 방 모두 오늘 열려 있어요 · 비서 써니크</p>' +
+          '<p class="map-foot">5개 방 모두 오늘 열려 있어요 · 비서 써니크</p>' +
         '</section>' +
       '</div>' +
 
@@ -385,25 +434,56 @@
     '</div>';
   }
 
+  /* ---------- 겨울방학 캠프 공고 카드 (표시 전용) ---------- */
+  function campItem(it) {
+    return '<article class="camp">' +
+      '<div class="camp-top">' +
+        '<a class="camp-name" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.name) +
+          ' <span class="camp-out">↗</span></a>' +
+        '<span class="camp-badge b-' + esc(it.tone || 'wait') + '">' + esc(it.badge) + '</span>' +
+      '</div>' +
+      '<p class="camp-line"><span class="camp-k">일정</span>' + esc(it.when) + '</p>' +
+      '<p class="camp-line"><span class="camp-k">비용</span>' + esc(it.cost) + '</p>' +
+      (it.note ? '<p class="camp-note">' + esc(it.note) + '</p>' : '') +
+    '</article>';
+  }
+
+  function campCard() {
+    var camps = window.SOCamps;
+    if (!camps || !Array.isArray(camps.kids)) return '';
+
+    return '<section class="card camp-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">🏕️ 겨울방학 캠프 공고</span>' +
+        '<span class="card-hint">' + (camps.checkedAt ? esc(md(camps.checkedAt)) + ' 기준' : '') + '</span>' +
+      '</div>' +
+      '<p class="camp-sub">혁진(초3) · 나은(중1) · 매일 09:30 자동 확인</p>' +
+      '<div class="camp-grid">' +
+        camps.kids.map(function (kid) {
+          return '<div class="camp-kid">' +
+            '<div class="camp-kid-head">' +
+              '<span class="camp-kid-name">' + esc(kid.name) + '</span>' +
+              '<span class="camp-kid-tag">' + esc(kid.tag) + '</span>' +
+            '</div>' +
+            (kid.items || []).map(campItem).join('') +
+            (kid.waiting && kid.waiting.length
+              ? '<div class="camp-wait">' +
+                  '<span class="camp-badge b-wait">대기중</span>' +
+                  '<span class="camp-wait-list">' +
+                    kid.waiting.map(function (w) { return esc(w); }).join(' · ') +
+                  '</span>' +
+                '</div>'
+              : '') +
+          '</div>';
+        }).join('') +
+      '</div>' +
+      '<p class="camp-foot">링크는 새 창에서 열려요 · 매일 09:30에 새 공고를 확인해요</p>' +
+    '</section>';
+  }
+
   function homeView() {
     var events = pendSchedules().filter(function (s) { return isCat(s, 'family'); }).slice(0, 6);
     var choresLeft = state.chores.filter(function (c) { return !c.done; }).length;
-
-    var kidGroups = ['혁진', '나은'].map(function (name) {
-      var items = state.kids.filter(function (k) { return k.child === name; });
-      var doneN = items.filter(function (k) { return k.done; }).length;
-      return '<div class="kid-card">' +
-        '<div class="kid-head"><span class="kid-name">' + name + '</span><span class="kid-progress">' + doneN + '/' + items.length + '</span></div>' +
-        '<ul class="checklist">' +
-          items.map(function (k) {
-            return '<li class="' + (k.done ? 'is-done' : '') + '">' +
-              '<button type="button" class="check sm" data-act="toggle-kid" data-id="' + k.id + '" aria-label="체크">✓</button>' +
-              '<span class="ci-text">' + esc(k.text) + '</span>' +
-            '</li>';
-          }).join('') +
-        '</ul>' +
-      '</div>';
-    }).join('');
 
     return '<div class="split">' +
       '<section class="card">' +
@@ -420,24 +500,6 @@
       '</section>' +
 
       '<div class="stack">' +
-        '<section class="card">' +
-          '<div class="card-head">' +
-            '<span class="card-title">KIDS · 오늘 아이들 체크</span>' +
-            '<span class="card-hint">' + esc(dateShort(todayStr())) + '</span>' +
-          '</div>' +
-          '<div class="kid-grid">' + kidGroups + '</div>' +
-          '<form class="addform" data-layout="kid" data-form="kid">' +
-            '<div class="addform-row">' +
-              '<select name="child" aria-label="아이">' +
-                '<option value="혁진">혁진</option>' +
-                '<option value="나은">나은</option>' +
-              '</select>' +
-              '<input type="text" name="text" placeholder="챙길 항목 추가" maxlength="50" required>' +
-              '<button type="submit" class="btn-add">추가</button>' +
-            '</div>' +
-          '</form>' +
-        '</section>' +
-
         '<section class="card">' +
           '<div class="card-head">' +
             '<span class="card-title">HOME · 생활 할 일</span>' +
@@ -458,7 +520,8 @@
           '</form>' +
         '</section>' +
       '</div>' +
-    '</div>';
+    '</div>' +
+    campCard();
   }
 
   /* ---------- 호주·메모 화면 ---------- */
@@ -539,13 +602,185 @@
     '</div>';
   }
 
+  /* ---------- 💻 디지털 화면 ---------- */
+  function digBar(done, total) {
+    var pct = total ? Math.round(done / total * 100) : 0;
+    return '<div class="dig-progress"><div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '<span class="pct">' + done + '/' + total + '</span></div>';
+  }
+
+  function digChecks(path, placeholder) {
+    var items = digListAt(path);
+    return (items.length
+      ? '<ul class="checklist">' + items.map(function (it) {
+          return '<li class="' + (it.done ? 'is-done' : '') + '">' +
+            '<button type="button" class="check sm" data-act="toggle-dig" data-list="' + path +
+              '" data-id="' + esc(it.id) + '" aria-label="체크">✓</button>' +
+            '<span class="ci-text">' + esc(it.text) + '</span>' +
+            '<button type="button" class="del" data-act="del-dig" data-list="' + path +
+              '" data-id="' + esc(it.id) + '" aria-label="삭제">✕</button>' +
+          '</li>';
+        }).join('') + '</ul>'
+      : '<p class="empty-line">아직 항목이 없어요. 아래에서 적어 보세요.</p>') +
+      '<form class="inline-add" data-form="dig" data-list="' + path + '">' +
+        '<input type="text" name="text" placeholder="' + esc(placeholder) + '" maxlength="60" required>' +
+        '<button type="submit" aria-label="추가">+</button>' +
+      '</form>';
+  }
+
+  function digNotes(path, placeholder, emptyText) {
+    var items = digListAt(path);
+    return (items.length
+      ? '<ul class="checklist">' + items.map(function (it) {
+          return '<li>' +
+            '<span class="ci-text">' + esc(it.text) + '</span>' +
+            '<button type="button" class="del" data-act="del-dig" data-list="' + path +
+              '" data-id="' + esc(it.id) + '" aria-label="삭제">✕</button>' +
+          '</li>';
+        }).join('') + '</ul>'
+      : '<p class="empty-line">' + esc(emptyText) + '</p>') +
+      '<form class="inline-add" data-form="dig-note" data-list="' + path + '">' +
+        '<input type="text" name="text" placeholder="' + esc(placeholder) + '" maxlength="80" required>' +
+        '<button type="submit" aria-label="추가">+</button>' +
+      '</form>';
+  }
+
+  function digitalView() {
+    var y = state.digital.youtube;
+    var log = y.log.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    var last = log[0] ? log[0].date : '';
+    var gap = uploadGap(log);
+    var goal = y.goal || '';
+    var goalTitle = goal ? ('다음 업로드 ' + dateShort(goal)) : '다음 업로드 목표일을 정해 두세요';
+    var goalSub = last ? ('지난 업로드 ' + dateShort(last)) : '업로드를 기록하면 간격을 함께 볼 수 있어요';
+    if (gap) goalSub += ' · ' + gap;
+
+    var yc = digCount('youtube.checklist');
+    var np = digCount('nomad.prep');
+    var npl = digCount('nomad.pipeline');
+    var nw = digCount('nomad.workspace');
+    var nomadDone = np.done + npl.done + nw.done;
+    var nomadTotal = np.total + npl.total + nw.total;
+
+    return '<div class="split">' +
+      '<div class="stack">' +
+        '<section class="card dig-card">' +
+          '<div class="card-head">' +
+            '<span class="card-title">YOUTUBE · 업로드 관리</span>' +
+            '<span class="card-hint">' + (goal ? esc(dateShort(goal)) + ' 목표' : '목표일 미정') + '</span>' +
+          '</div>' +
+          '<div class="dig-hero">' +
+            '<div class="dig-big' + (goal ? '' : ' soft') + '">' + (goal ? esc(ddayText(goal)) : '미정') + '</div>' +
+            '<div class="dig-info">' +
+              '<p class="dig-title">' + esc(goalTitle) + '</p>' +
+              '<p class="dig-sub">' + esc(goalSub) + '</p>' +
+            '</div>' +
+            '<span class="dig-ico">🎬</span>' +
+          '</div>' +
+          '<form class="addform" data-form="dig-goal">' +
+            '<div class="addform-row">' +
+              '<input type="date" name="goal" value="' + esc(goal) + '" required aria-label="다음 업로드 목표일">' +
+              '<button type="submit" class="btn-add">목표일 저장</button>' +
+            '</div>' +
+          '</form>' +
+        '</section>' +
+
+        '<section class="card">' +
+          '<div class="card-head">' +
+            '<span class="card-title">UPLOAD · 올리기 전 체크</span>' +
+            '<span class="card-hint">' + yc.done + '/' + yc.total + '</span>' +
+          '</div>' +
+          digChecks('youtube.checklist', '준비 항목 추가 (예: 자막 검수)') +
+        '</section>' +
+
+        '<section class="card">' +
+          '<div class="card-head">' +
+            '<span class="card-title">LOG · 업로드 기록</span>' +
+            '<span class="card-hint">' + log.length + '개</span>' +
+          '</div>' +
+          (log.length
+            ? log.map(function (it) {
+                return '<div class="mini-row">' +
+                  '<span class="mini-time">' + esc(dot(it.date)) + '</span>' +
+                  '<span class="mini-title">' + esc(it.title) + '</span>' +
+                  '<button type="button" class="del" data-act="del-dig" data-list="youtube.log" data-id="' +
+                    esc(it.id) + '" aria-label="삭제">✕</button>' +
+                '</div>';
+              }).join('')
+            : '<p class="empty-line">올린 영상을 기록해 두면 다음 업로드 간격을 함께 보여 드려요.</p>') +
+          '<form class="addform" data-form="dig-log">' +
+            '<div class="addform-row">' +
+              '<input type="date" name="date" value="' + todayStr() + '" required aria-label="업로드 날짜">' +
+            '</div>' +
+            '<div class="addform-row">' +
+              '<input type="text" name="title" placeholder="영상 제목 (예: 12월 브이로그)" maxlength="60" required>' +
+              '<button type="submit" class="btn-add">기록</button>' +
+            '</div>' +
+          '</form>' +
+        '</section>' +
+
+        '<section class="card">' +
+          '<div class="card-head">' +
+            '<span class="card-title">IDEA · 영상 아이디어 · 쇼츠 메모</span>' +
+            '<span class="card-hint">' + digListAt('youtube.ideas').length + '개</span>' +
+          '</div>' +
+          digNotes('youtube.ideas', '아이디어 · 쇼츠 메모 추가', '아이디어가 떠오르면 여기에 적어 두세요.') +
+        '</section>' +
+      '</div>' +
+
+      '<div class="stack">' +
+        '<section class="card dig-card">' +
+          '<div class="card-head">' +
+            '<span class="card-title">NOMAD · 디지털 노마드</span>' +
+            '<span class="card-hint">준비 ' + nomadDone + '/' + nomadTotal + '</span>' +
+          '</div>' +
+          digBar(nomadDone, nomadTotal) +
+          '<p class="dig-sub">일하는 곳이 어디든 이어지는 하루 — 준비 · 콘텐츠 · 환경을 나눠서 챙겨요.</p>' +
+        '</section>' +
+
+        '<section class="card">' +
+          '<div class="card-head">' +
+            '<span class="card-title">PREP · 노마드 준비</span>' +
+            '<span class="card-hint">' + np.done + '/' + np.total + '</span>' +
+          '</div>' +
+          digChecks('nomad.prep', '준비할 일 추가 (예: 비자 서류)') +
+        '</section>' +
+
+        '<section class="card">' +
+          '<div class="card-head">' +
+            '<span class="card-title">PIPELINE · 콘텐츠 · 수익</span>' +
+            '<span class="card-hint">' + npl.done + '/' + npl.total + '</span>' +
+          '</div>' +
+          digChecks('nomad.pipeline', '콘텐츠·수익 할 일 추가') +
+        '</section>' +
+
+        '<section class="card">' +
+          '<div class="card-head">' +
+            '<span class="card-title">SETUP · 원격 작업 환경</span>' +
+            '<span class="card-hint">' + nw.done + '/' + nw.total + '</span>' +
+          '</div>' +
+          digChecks('nomad.workspace', '작업 환경 항목 추가 (예: VPN)') +
+        '</section>' +
+
+        '<section class="card">' +
+          '<div class="card-head">' +
+            '<span class="card-title">MEMO · 노마드 메모</span>' +
+            '<span class="card-hint">' + digListAt('nomad.memos').length + '개</span>' +
+          '</div>' +
+          digNotes('nomad.memos', '노마드 메모 추가', '가보고 싶은 도시, 원격 일감, 일정 아이디어를 적어 두세요.') +
+        '</section>' +
+      '</div>' +
+    '</div>';
+  }
+
   /* ---------- 그리기 ---------- */
   var views = {
     office: officeView,
     schedule: scheduleView,
     work: workView,
     home: homeView,
-    au: auView
+    au: auView,
+    digital: digitalView
   };
 
   function render() {
@@ -613,9 +848,6 @@
           });
           break;
         }
-        case 'toggle-kid':
-          s = find(state.kids, id); if (s) s.done = !s.done;
-          break;
         case 'toggle-chore':
           s = find(state.chores, id); if (s) s.done = !s.done;
           break;
@@ -631,6 +863,22 @@
         case 'del-memo':
           state.memos = state.memos.filter(function (x) { return x.id !== id; });
           break;
+        case 'toggle-dig': {
+          var digItems = digListAt(t.getAttribute('data-list'));
+          s = find(digItems, id); if (s) s.done = !s.done;
+          break;
+        }
+        case 'del-dig': {
+          var digPath = String(t.getAttribute('data-list') || '');
+          var keys = digPath.split('.');
+          var parent = state.digital;
+          for (var i = 0; i < keys.length - 1; i++) parent = parent && parent[keys[i]];
+          var leaf = keys[keys.length - 1];
+          if (parent && Array.isArray(parent[leaf])) {
+            parent[leaf] = parent[leaf].filter(function (x) { return x.id !== id; });
+          }
+          break;
+        }
         default:
           return;
       }
@@ -683,10 +931,6 @@
       if (!txt) return;
       ensureLecture(lecId, '');
       state.lectureChecks[lecId].push({ id: uid('l'), text: txt, done: false });
-    } else if (kind === 'kid') {
-      var kText = String(fd.get('text') || '').trim();
-      if (!kText) return;
-      state.kids.push({ id: uid('k'), child: String(fd.get('child') || '혁진'), text: kText, done: false });
     } else if (kind === 'chore') {
       var cText = String(fd.get('text') || '').trim();
       if (!cText) return;
@@ -703,6 +947,24 @@
         title: mTitle,
         body: String(fd.get('body') || '').trim(),
         createdAt: new Date().toISOString()
+      });
+    } else if (kind === 'dig') {
+      var digText = String(fd.get('text') || '').trim();
+      if (!digText) return;
+      digListAt(form.getAttribute('data-list')).push({ id: uid('d'), text: digText, done: false });
+    } else if (kind === 'dig-note') {
+      var noteText = String(fd.get('text') || '').trim();
+      if (!noteText) return;
+      digListAt(form.getAttribute('data-list')).unshift({ id: uid('d'), text: noteText });
+    } else if (kind === 'dig-goal') {
+      state.digital.youtube.goal = String(fd.get('goal') || '').trim();
+    } else if (kind === 'dig-log') {
+      var logTitle = String(fd.get('title') || '').trim();
+      if (!logTitle) return;
+      state.digital.youtube.log.push({
+        id: uid('d'),
+        date: String(fd.get('date') || todayStr()),
+        title: logTitle
       });
     }
     render();
