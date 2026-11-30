@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FBF6EA">
+<meta name="description" content="선정 님의 개인 비서실 — 일정·알림, 강의·업무, 집·생활, 호주·메모를 한 곳에서.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="선정 비서실">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>선정 비서실</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="lock" id="lock" role="dialog" aria-modal="true" aria-label="잠금 화면">
+  <div class="lock-card">
+    <img class="lock-icon" src="assets/sunnyk-icon.png" alt="">
+    <p class="lock-kicker">SECRETARY OFFICE</p>
+    <h2 class="lock-title">선정 비서실</h2>
+    <p class="lock-sub">비밀번호 4자리를 입력해 주세요</p>
+    <div class="lock-dots" id="lock-dots" aria-live="polite"><span></span><span></span><span></span><span></span></div>
+    <p class="lock-msg" id="lock-msg"></p>
+    <div class="lock-pad" id="lock-pad">
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <button type="button" class="pad-sub" data-key="clear" aria-label="전체 지우기">전체</button>
+      <button type="button" data-key="0">0</button>
+      <button type="button" class="pad-sub" data-key="del" aria-label="한 글자 지우기">⌫</button>
+    </div>
+    <p class="lock-foot">한 번 풀면 이 기기에서는 계속 열려요</p>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-icon" src="assets/sunnyk-icon.png" alt="선정 비서실 아이콘">
+      <div class="brand-text">
+        <h1>선정 비서실</h1>
+        <p>비서 써니크의 오피스</p>
+      </div>
+    </div>
+    <div class="snap" title="오늘 날짜 기준">
+      <span class="snap-dot"></span>SNAPSHOT · <span id="snap-date">--.--</span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="파트 이동">
+    <button type="button" class="tab is-active" data-tab="office"><span class="tab-ico">🗂️</span>오피스</button>
+    <button type="button" class="tab" data-tab="schedule"><span class="tab-ico">🔔</span>일정·알림</button>
+    <button type="button" class="tab" data-tab="work"><span class="tab-ico">🎤</span>강의·업무</button>
+    <button type="button" class="tab" data-tab="home"><span class="tab-ico">🏠</span>집·생활</button>
+    <button type="button" class="tab" data-tab="au"><span class="tab-ico">✈️</span>호주·메모</button>
+  </nav>
+
+  <main id="view" class="view"></main>
+
+  <footer class="foot">
+    <button type="button" class="foot-lock" data-act="lock">🔒 지금 잠그기</button>
+    <p>선정 비서실 · 비서 써니크</p>
+  </footer>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/lock.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
