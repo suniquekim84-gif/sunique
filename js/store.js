@@ -135,11 +135,38 @@
     d.nomad.pipeline = pipeline;
   }
 
+  /* 2026-12-01: 호주 여행 중 2/17 멜버른 → 시드니 이동 비행기를 '예약하는' 일로 분명히 하려고
+     기본 문구를 '국내선 예약 확인'에서 '이동 비행기 예약'으로 바꿨고, 같은 일을 🏠 집·생활 탭
+     할 일 목록에도 넣었습니다. 이미 열어 둔 기기의 저장본에도 한 번 반영합니다
+     (체크 상태·사용자가 추가한 항목은 그대로). */
+  var AU_FLIGHT_AU_TEXT = '멜버른 → 시드니 이동 비행기 예약 (2/17)';
+  var AU_FLIGHT_CHORE_TEXT = '호주 멜버른 → 시드니 이동 비행기 예약 (2/17)';
+  var AU_FLIGHT_OLD_RE = /국내선\s*예약\s*확인|멜버른\s*→\s*시드니.*국내선/;
+  var AU_FLIGHT_RE = /멜버른\s*→\s*시드니/;
+
+  function addAuFlightTodo(saved) {
+    if (!Array.isArray(saved.au)) saved.au = [];
+    var found = null;
+    saved.au.forEach(function (x) { if (x && x.id === 'a4') found = x; });
+    if (found) {
+      if (AU_FLIGHT_OLD_RE.test(String(found.text || ''))) found.text = AU_FLIGHT_AU_TEXT;
+    } else {
+      saved.au.push({ id: 'a4', text: AU_FLIGHT_AU_TEXT, done: false });
+    }
+
+    if (!Array.isArray(saved.chores)) saved.chores = [];
+    var has = saved.chores.some(function (x) {
+      return x && (x.id === 'c5' || AU_FLIGHT_RE.test(String(x.text || '')));
+    });
+    if (!has) saved.chores.push({ id: 'c5', text: AU_FLIGHT_CHORE_TEXT, done: false });
+  }
+
   var MIGRATIONS = [
     { id: 'drop-mail-reminders-2026-11-30', run: dropMailReminders },
     { id: 'sister-birthday-to-memorial-2026-11-30', run: sisterBirthdayToMemorial },
     { id: 'add-checkup-call-2026-12-01', run: addCheckupCall },
-    { id: 'nomad-monetization-routine-2026-12-01', run: nomadMonetizationRoutine }
+    { id: 'nomad-monetization-routine-2026-12-01', run: nomadMonetizationRoutine },
+    { id: 'add-au-flight-todo-2026-12-01', run: addAuFlightTodo }
   ];
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }

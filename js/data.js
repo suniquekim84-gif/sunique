@@ -46,14 +46,15 @@ window.SOSeed = {
     { id: 'c1', text: '남편생일(12/11) 선물 미리 보기', done: false },
     { id: 'c2', text: '납골당 방문 준비 (12/16 · 엄마와)', done: false },
     { id: 'c3', text: '건강검진 전날 금식 준비', done: false },
-    { id: 'c4', text: '호주 여행 짐 목록 초안 잡기', done: false }
+    { id: 'c4', text: '호주 여행 짐 목록 초안 잡기', done: false },
+    { id: 'c5', text: '호주 멜버른 → 시드니 이동 비행기 예약 (2/17)', done: false }
   ],
 
   au: [
     { id: 'a1', text: '여권 유효기간 확인 (6개월 이상)', done: false },
     { id: 'a2', text: '호주 ETA(전자비자) 신청', done: false },
     { id: 'a3', text: '12/27 05:00 인천공항 장기주차장 예약', done: false },
-    { id: 'a4', text: '멜버른 → 시드니 국내선 예약 확인 (2/17)', done: false },
+    { id: 'a4', text: '멜버른 → 시드니 이동 비행기 예약 (2/17)', done: false },
     { id: 'a5', text: 'BTS 콘서트 티켓 · 좌석 확인', done: false },
     { id: 'a6', text: '여행자보험 가입', done: false },
     { id: 'a7', text: '환전 · 해외결제 카드 확인', done: false },
