@@ -63,7 +63,7 @@ window.SOSeed = {
   ],
 
   memos: [
-    { id: 'm1', title: '호주 여행 메모', body: '확정된 항공권 · 숙소 정보를 여기에 적어 두세요.\n2/10 08:00 인천 출국 → 20:30 멜버른 도착\n2/17 14:00 멜버른 → 15:25 시드니 (버진 VA 849 · PNR URZHAL · 좌석 21A/B/C · 위탁 23kg)\n2/22 21:55 시드니 출발 → 2/23 06:35 입국', createdAt: '2026-11-30T09:00:00' }
+    { id: 'm1', title: '호주 여행 메모', body: '확정된 항공권 · 숙소 · 콘서트 정보\n2/10 08:00 인천 출국 → 20:30 멜버른 도착\n숙소 2/10~11 홀리데이 인 멜버른 에어포트\n숙소 2/11~17 Stylish Apt in West Side Place (발코니 · 수영장)\nBTS 콘서트 2/12 · 2/13 멜버른\n2/17 14:00 멜버른 → 15:25 시드니 (버진 VA 849 · PNR URZHAL · 좌석 21A/B/C · 위탁 23kg)\n숙소 2/17~22 2BR Apt in Strathfield Sleeps 6\nBTS 콘서트 2/20 · 2/21 시드니\n2/22 21:55 시드니 출발 → 2/23 06:35 입국', createdAt: '2026-11-30T09:00:00' }
   ],
 
   /* 📖 KBS 한국어능력시험 공부 (2026-12-01 추가)
@@ -197,9 +197,14 @@ window.SOAustralia = {
   returnDate: '2027-02-23',
   timeline: [
     { date: '2/10 (수)', time: '08:00', title: '인천공항 출국', detail: '멜버른까지 이동' },
-    { date: '2/10 (수)', time: '20:30', title: '멜버른 도착', detail: '숙소 체크인' },
-    { date: '2/17 (수)', time: '14:00', title: '시드니로 이동 (VA 849)', detail: '14:00 MEL → 15:25 SYD · PNR URZHAL · 21A/B/C' },
-    { date: '2/18 (목)', time: '', title: '제이홉 생일', detail: '축하 메시지 · 콘서트' },
+    { date: '2/10 (수)', time: '20:30', title: '멜버른 도착', detail: '홀리데이 인 멜버른 에어포트 체크인' },
+    { date: '2/11 (목)', time: '', title: '멜버른 시내 숙소 이동', detail: 'Stylish Apt in West Side Place (2/11~17)' },
+    { date: '2/12 (금)', time: '', title: 'BTS 콘서트 · 멜버른 (1일차)', detail: '멜버른 공연' },
+    { date: '2/13 (토)', time: '', title: 'BTS 콘서트 · 멜버른 (2일차)', detail: '멜버른 공연' },
+    { date: '2/17 (수)', time: '14:00', title: '시드니로 이동 (VA 849)', detail: '14:00 MEL → 15:25 SYD · PNR URZHAL · 숙소: Strathfield 2BR Apt (2/17~22)' },
+    { date: '2/18 (목)', time: '', title: '제이홉 생일', detail: '축하 메시지' },
+    { date: '2/20 (토)', time: '', title: 'BTS 콘서트 · 시드니 (1일차)', detail: '시드니 공연' },
+    { date: '2/21 (일)', time: '', title: 'BTS 콘서트 · 시드니 (2일차)', detail: '시드니 공연' },
     { date: '2/22 (월)', time: '21:55', title: '시드니 출발', detail: '인천으로' },
     { date: '2/23 (화)', time: '06:35', title: '인천공항 입국', detail: '여행 마무리' }
   ]

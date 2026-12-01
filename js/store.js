@@ -191,13 +191,58 @@
     }
   }
 
+  /* 2026-12-01: BTS 콘서트(멜버른 2/12·13, 시드니 2/20·21)와 확정 숙소 3곳이 정해졌습니다.
+     이미 열어 둔 기기의 저장본에서도 호주 여행 메모(m1)에 날짜 순서대로 한 번만 들어가게 합니다.
+     사용자가 고친 다른 줄·다른 메모는 그대로 둡니다. */
+  var AU_TRIP_MEMO_HEADER = '확정된 항공권 · 숙소 · 콘서트 정보';
+  var AU_TRIP_MEMO_OLD_HEADERS = ['확정된 항공권 · 숙소 정보를 여기에 적어 두세요.'];
+  var AU_TRIP_MEMO_LINES = [
+    '2/10 08:00 인천 출국 → 20:30 멜버른 도착',
+    '숙소 2/10~11 홀리데이 인 멜버른 에어포트',
+    '숙소 2/11~17 Stylish Apt in West Side Place (발코니 · 수영장)',
+    'BTS 콘서트 2/12 · 2/13 멜버른',
+    '2/17 14:00 멜버른 → 15:25 시드니 (버진 VA 849 · PNR URZHAL · 좌석 21A/B/C · 위탁 23kg)',
+    '숙소 2/17~22 2BR Apt in Strathfield Sleeps 6',
+    'BTS 콘서트 2/20 · 2/21 시드니',
+    '2/22 21:55 시드니 출발 → 2/23 06:35 입국'
+  ];
+
+  function mergeTripMemo(saved) {
+    if (!Array.isArray(saved.memos)) return;
+    var memo = null;
+    saved.memos.forEach(function (m) { if (m && m.id === 'm1') memo = m; });
+    if (!memo) return;
+
+    var body = String(memo.body || '');
+    var lines = body.trim() ? body.split('\n') : [AU_TRIP_MEMO_HEADER];
+    lines = lines.map(function (l) {
+      return AU_TRIP_MEMO_OLD_HEADERS.indexOf(String(l).trim()) !== -1 ? AU_TRIP_MEMO_HEADER : l;
+    });
+
+    AU_TRIP_MEMO_LINES.forEach(function (line) {
+      var mine = AU_TRIP_MEMO_LINES.indexOf(line);
+      var exists = lines.some(function (l) { return String(l).trim() === line; });
+      if (exists) return;
+      /* 뒤에 와야 할 줄이 이미 있으면 그 앞에, 없으면 맨 뒤에 넣습니다. */
+      var at = -1;
+      for (var i = 0; i < lines.length; i++) {
+        var pos = AU_TRIP_MEMO_LINES.indexOf(String(lines[i]).trim());
+        if (pos > mine) { at = i; break; }
+      }
+      if (at === -1) lines.push(line); else lines.splice(at, 0, line);
+    });
+
+    memo.body = lines.join('\n');
+  }
+
   var MIGRATIONS = [
     { id: 'drop-mail-reminders-2026-11-30', run: dropMailReminders },
     { id: 'sister-birthday-to-memorial-2026-11-30', run: sisterBirthdayToMemorial },
     { id: 'add-checkup-call-2026-12-01', run: addCheckupCall },
     { id: 'nomad-monetization-routine-2026-12-01', run: nomadMonetizationRoutine },
     { id: 'add-au-flight-todo-2026-12-01', run: addAuFlightTodo },
-    { id: 'au-flight-booked-urhzal-2026-12-01', run: markAuFlightBooked }
+    { id: 'au-flight-booked-urhzal-2026-12-01', run: markAuFlightBooked },
+    { id: 'au-concerts-hotels-2026-12-01', run: mergeTripMemo }
   ];
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
