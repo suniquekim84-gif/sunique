@@ -727,6 +727,9 @@
           (f.priceNote ? '<span class="fl-price-note">' + esc(f.priceNote) + '</span>' : '') + '</p>'
       : (f.pending ? '<p class="fl-pending">' + esc(f.pending) + '</p>' : '');
 
+    /* 유료좌석비처럼 운임과 따로 결제한 금액은 금액 줄에 섞지 않고 별도 배지로 적습니다. */
+    var fee = f.feeNote ? '<p class="fl-fee">💳 ' + esc(f.feeNote) + '</p>' : '';
+
     return '<article class="flight">' +
       '<div class="fl-top">' +
         '<span class="fl-date">' + esc(f.date) + '</span>' +
@@ -752,6 +755,7 @@
       '</ul>' +
       (chips.length ? '<div class="fl-chips">' + chips.join('') + '</div>' : '') +
       money +
+      fee +
       (f.url
         ? '<a class="fl-link" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.linkLabel || '예약 조회') + ' ↗</a>'
         : '') +
@@ -768,7 +772,7 @@
         '<span class="card-hint">' + list.length + '구간</span>' +
       '</div>' +
       '<div class="info-list">' + list.map(flightRow).join('') + '</div>' +
-      '<p class="info-foot">2/10 · 2/22 대한항공 왕복은 NOL(인터파크)에서 1인 ₩1,195,885로 결제했고, 2/17 멜버른 → 시드니는 버진 오스트레일리아 예약 사이트에서 조회할 수 있어요</p>' +
+      '<p class="info-foot">2/10 · 2/22 대한항공 왕복은 NOL(인터파크)에서 1인 ₩1,195,885로 결제했고, 2/17 멜버른 → 시드니는 버진 오스트레일리아 예약 사이트에서 조회할 수 있어요. 유료좌석비는 운임에 포함되지 않아 2/10 카드에 따로 적었어요</p>' +
     '</section>';
   }
 

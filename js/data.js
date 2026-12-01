@@ -215,7 +215,10 @@ window.SOAustralia = {
      NOL(인터파크) 예약상세 스크린샷(2026-12-01) 기준입니다.
      왕복 1인 결제 총액(₩1,195,885)은 출국편에만 적고, 귀국편은 '왕복 합산 결제'로 표시합니다.
      좌석(2/10 30J · 2/22 42J)과 기종(KE 0409 B787-9)은 대한항공 좌석 배정 화면 사진(2026-12-01)에서
-     선정 님이 확인해 주신 값입니다(빨간 체크 표시). */
+     선정 님이 확인해 주신 값입니다(빨간 체크 표시).
+     예약번호 EFAAM2와 유료좌석 왕복 ₩139,800은 네이버페이 결제 영수증(2026-12-01,
+     `유료좌석 (EFAAM2) 외 1건 · 수량 2개 · 결제확인번호 NP26082480586`) 기준입니다.
+     유료좌석비는 왕복 2석(30J·42J) 합계라 항공권 운임(₩1,195,885)과 섞이지 않게 `feeNote`로 따로 적습니다. */
   flights: [
     {
       id: 'f1', date: '2/10 (수)', tag: '출국',
@@ -223,9 +226,10 @@ window.SOAustralia = {
       from: { city: '인천', airport: '인천국제공항', code: 'ICN', terminal: 'T2 (제2여객터미널)' },
       to: { city: '멜버른', airport: '멜버른 공항 (툴라마린)', code: 'MEL', terminal: 'T2 국제선' },
       airline: '대한항공', flight: 'KE 0409', aircraft: 'B787-9',
-      seats: '30J', bags: '무료 수하물 1개',
+      pnr: 'EFAAM2', seats: '30J', bags: '무료 수하물 1개',
       price: '왕복 ₩1,195,885',
-      priceNote: '1인 기준 · 왕복 합산 결제 · 신용카드 · NOL 예매 (쿠폰 ₩62,415 할인)'
+      priceNote: '1인 기준 · 왕복 합산 결제 · 신용카드 · NOL 예매 (쿠폰 ₩62,415 할인)',
+      feeNote: '유료좌석 왕복 ₩139,800 별도 (30J · 42J · 네이버페이)'
     },
     {
       id: 'f2', date: '2/17 (수)', tag: '멜버른 → 시드니',
@@ -244,9 +248,9 @@ window.SOAustralia = {
       from: { city: '시드니', airport: '시드니 킹스포드 스미스 공항', code: 'SYD', terminal: 'T1 국제선' },
       to: { city: '인천', airport: '인천국제공항', code: 'ICN', terminal: 'T2 (제2여객터미널)' },
       airline: '대한항공', flight: 'KE 0402',
-      seats: '42J', bags: '무료 수하물 1개',
+      pnr: 'EFAAM2', seats: '42J', bags: '무료 수하물 1개',
       price: '왕복 합산 결제',
-      priceNote: '출국편과 함께 1인 왕복 총 ₩1,195,885 · 이 구간 따로 결제 없음'
+      priceNote: '출국편과 함께 1인 왕복 총 ₩1,195,885 · 이 구간 따로 결제 없음 · 유료좌석비는 2/10 카드에 왕복 ₩139,800으로 표시'
     }
   ],
 
@@ -349,6 +353,10 @@ window.SOAustralia = {
       {
         id: 'b1', label: '국제선 항공', detail: '대한항공 왕복 · NOL 결제',
         amount: 1195885, state: '결제 완료'
+      },
+      {
+        id: 'b6', label: '대한항공 유료좌석 (왕복 30J·42J)', detail: '네이버페이 · 예약 EFAAM2',
+        amount: 139800, state: '결제 완료'
       },
       {
         id: 'b2', label: '호주 국내선', detail: '버진 VA 849 · A$129', memo: '3인 A$387 중 1인분',
