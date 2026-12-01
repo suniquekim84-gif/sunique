@@ -304,8 +304,7 @@ window.SOAustralia = {
       note: {
         head: '📍 Queen St · Cooper St 일대',
         lines: [
-          '52/48 Cooper St — Queen St · Cooper St가 만나는 모퉁이, Eden Music Academy와 같은 단지예요',
-          '시드니 공항 T1에서는 M4·M8 타고 바로 와요 (3인 + 캐리어면 우버 XL)'
+          '52/48 Cooper St — Queen St · Cooper St가 만나는 모퉁이, Eden Music Academy와 같은 단지예요'
         ]
       }
     }
