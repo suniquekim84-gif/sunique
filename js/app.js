@@ -716,6 +716,7 @@
   function flightRow(f) {
     var chips = [];
     if (f.airline) chips.push('<span class="fl-chip">' + esc(f.airline) + (f.flight ? ' <b>' + esc(f.flight) + '</b>' : '') + '</span>');
+    if (f.aircraft) chips.push('<span class="fl-chip is-soft">기종 <b>' + esc(f.aircraft) + '</b></span>');
     if (f.pnr) chips.push('<span class="fl-chip is-key">예약번호 <b>' + esc(f.pnr) + '</b></span>');
     if (f.seats) chips.push('<span class="fl-chip">좌석 <b>' + esc(f.seats) + '</b></span>');
     if (f.bags) chips.push('<span class="fl-chip">' + esc(f.bags) + '</span>');

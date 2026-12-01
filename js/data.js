@@ -213,14 +213,17 @@ window.SOAustralia = {
   /* ✈️ 항공권 정보 — 확정된 비행편 3구간 (표시 전용)
      공항·터미널은 Google Maps 조회 결과 기준이고, 2/10 · 2/22 대한항공 왕복은
      NOL(인터파크) 예약상세 스크린샷(2026-12-01) 기준입니다.
-     왕복 1인 결제 총액(₩1,195,885)은 출국편에만 적고, 귀국편은 '왕복 합산 결제'로 표시합니다. */
+     왕복 1인 결제 총액(₩1,195,885)은 출국편에만 적고, 귀국편은 '왕복 합산 결제'로 표시합니다.
+     좌석(2/10 30J · 2/22 42J)과 기종(KE 0409 B787-9)은 대한항공 좌석 배정 화면 사진(2026-12-01)에서
+     선정 님이 확인해 주신 값입니다(빨간 체크 표시). */
   flights: [
     {
       id: 'f1', date: '2/10 (수)', tag: '출국',
       dep: '08:00', arr: '20:30',
       from: { city: '인천', airport: '인천국제공항', code: 'ICN', terminal: 'T2 (제2여객터미널)' },
       to: { city: '멜버른', airport: '멜버른 공항 (툴라마린)', code: 'MEL', terminal: 'T2 국제선' },
-      airline: '대한항공', flight: 'KE 0409', bags: '무료 수하물 1개',
+      airline: '대한항공', flight: 'KE 0409', aircraft: 'B787-9',
+      seats: '30J', bags: '무료 수하물 1개',
       price: '왕복 ₩1,195,885',
       priceNote: '1인 기준 · 왕복 합산 결제 · 신용카드 · NOL 예매 (쿠폰 ₩62,415 할인)'
     },
@@ -240,7 +243,8 @@ window.SOAustralia = {
       dep: '21:55', arr: '06:35', arrDate: '2/23 (화)',
       from: { city: '시드니', airport: '시드니 킹스포드 스미스 공항', code: 'SYD', terminal: 'T1 국제선' },
       to: { city: '인천', airport: '인천국제공항', code: 'ICN', terminal: 'T2 (제2여객터미널)' },
-      airline: '대한항공', flight: 'KE 0402', bags: '무료 수하물 1개',
+      airline: '대한항공', flight: 'KE 0402',
+      seats: '42J', bags: '무료 수하물 1개',
       price: '왕복 합산 결제',
       priceNote: '출국편과 함께 1인 왕복 총 ₩1,195,885 · 이 구간 따로 결제 없음'
     }
