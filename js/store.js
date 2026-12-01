@@ -161,12 +161,43 @@
     if (!has) saved.chores.push({ id: 'c5', text: AU_FLIGHT_CHORE_TEXT, done: false });
   }
 
+  /* 2026-12-01: 2/17 멜버른 → 시드니 버진 오스트레일리아 VA 849 (PNR URZHAL) 예약을 마쳤습니다.
+     이미 열어 둔 기기의 저장본에서도 그 두 할 일(🏠 집·생활 c5 · 호주 a4)을 '완료'로 체크하고,
+     호주 여행 메모(m1)에 예약 내용을 덧붙입니다(기존 메모는 그대로 두고, URZHAL이 이미 있으면 건너뜁니다). */
+  var AU_FLIGHT_BOOKED_LINE = '2/17 14:00 멜버른 → 15:25 시드니 (버진 VA 849 · PNR URZHAL · 좌석 21A/B/C · 위탁 23kg)';
+  var AU_FLIGHT_MEMO_BEFORE = '2/22 21:55 시드니 출발';
+
+  function markAuFlightBooked(saved) {
+    function tick(list, id) {
+      if (!Array.isArray(list)) return;
+      list.forEach(function (x) { if (x && x.id === id) x.done = true; });
+    }
+    tick(saved.chores, 'c5');
+    tick(saved.au, 'a4');
+
+    if (!Array.isArray(saved.memos)) return;
+    var memo = null;
+    saved.memos.forEach(function (m) { if (m && m.id === 'm1') memo = m; });
+    if (!memo) return;
+    var body = String(memo.body || '');
+    if (body.indexOf('URZHAL') !== -1) return;
+
+    /* 날짜 순서대로 읽히도록 2/22 시드니 출발 줄 바로 앞에 넣고, 그 줄이 없으면 끝에 붙입니다. */
+    var at = body.indexOf(AU_FLIGHT_MEMO_BEFORE);
+    if (at > 0 && body.charAt(at - 1) === '\n') {
+      memo.body = body.slice(0, at) + AU_FLIGHT_BOOKED_LINE + '\n' + body.slice(at);
+    } else {
+      memo.body = body + (body ? '\n' : '') + AU_FLIGHT_BOOKED_LINE;
+    }
+  }
+
   var MIGRATIONS = [
     { id: 'drop-mail-reminders-2026-11-30', run: dropMailReminders },
     { id: 'sister-birthday-to-memorial-2026-11-30', run: sisterBirthdayToMemorial },
     { id: 'add-checkup-call-2026-12-01', run: addCheckupCall },
     { id: 'nomad-monetization-routine-2026-12-01', run: nomadMonetizationRoutine },
-    { id: 'add-au-flight-todo-2026-12-01', run: addAuFlightTodo }
+    { id: 'add-au-flight-todo-2026-12-01', run: addAuFlightTodo },
+    { id: 'au-flight-booked-urhzal-2026-12-01', run: markAuFlightBooked }
   ];
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }

@@ -47,14 +47,14 @@ window.SOSeed = {
     { id: 'c2', text: '납골당 방문 준비 (12/16 · 엄마와)', done: false },
     { id: 'c3', text: '건강검진 전날 금식 준비', done: false },
     { id: 'c4', text: '호주 여행 짐 목록 초안 잡기', done: false },
-    { id: 'c5', text: '호주 멜버른 → 시드니 이동 비행기 예약 (2/17)', done: false }
+    { id: 'c5', text: '호주 멜버른 → 시드니 이동 비행기 예약 (2/17)', done: true }
   ],
 
   au: [
     { id: 'a1', text: '여권 유효기간 확인 (6개월 이상)', done: false },
     { id: 'a2', text: '호주 ETA(전자비자) 신청', done: false },
     { id: 'a3', text: '12/27 05:00 인천공항 장기주차장 예약', done: false },
-    { id: 'a4', text: '멜버른 → 시드니 이동 비행기 예약 (2/17)', done: false },
+    { id: 'a4', text: '멜버른 → 시드니 이동 비행기 예약 (2/17)', done: true },
     { id: 'a5', text: 'BTS 콘서트 티켓 · 좌석 확인', done: false },
     { id: 'a6', text: '여행자보험 가입', done: false },
     { id: 'a7', text: '환전 · 해외결제 카드 확인', done: false },
@@ -63,7 +63,7 @@ window.SOSeed = {
   ],
 
   memos: [
-    { id: 'm1', title: '호주 여행 메모', body: '확정된 항공권 · 숙소 정보를 여기에 적어 두세요.\n2/10 08:00 인천 출국 → 20:30 멜버른 도착\n2/22 21:55 시드니 출발 → 2/23 06:35 입국', createdAt: '2026-11-30T09:00:00' }
+    { id: 'm1', title: '호주 여행 메모', body: '확정된 항공권 · 숙소 정보를 여기에 적어 두세요.\n2/10 08:00 인천 출국 → 20:30 멜버른 도착\n2/17 14:00 멜버른 → 15:25 시드니 (버진 VA 849 · PNR URZHAL · 좌석 21A/B/C · 위탁 23kg)\n2/22 21:55 시드니 출발 → 2/23 06:35 입국', createdAt: '2026-11-30T09:00:00' }
   ],
 
   /* 📖 KBS 한국어능력시험 공부 (2026-12-01 추가)
@@ -198,7 +198,7 @@ window.SOAustralia = {
   timeline: [
     { date: '2/10 (수)', time: '08:00', title: '인천공항 출국', detail: '멜버른까지 이동' },
     { date: '2/10 (수)', time: '20:30', title: '멜버른 도착', detail: '숙소 체크인' },
-    { date: '2/17 (수)', time: '', title: '시드니로 이동', detail: '멜버른 → 시드니' },
+    { date: '2/17 (수)', time: '14:00', title: '시드니로 이동 (VA 849)', detail: '14:00 MEL → 15:25 SYD · PNR URZHAL · 21A/B/C' },
     { date: '2/18 (목)', time: '', title: '제이홉 생일', detail: '축하 메시지 · 콘서트' },
     { date: '2/22 (월)', time: '21:55', title: '시드니 출발', detail: '인천으로' },
     { date: '2/23 (화)', time: '06:35', title: '인천공항 입국', detail: '여행 마무리' }
