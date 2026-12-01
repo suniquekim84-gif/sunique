@@ -18,6 +18,18 @@
 - 디지털 노마드 `PIPELINE · 수익화 시작`: 유튜브는 팬튜브·취미 채널로 두고, **쿠파스 루틴 자리잡기 · 네이버 오늘 클립 챌린지 주간 미션**이 중심. 기본 항목 `유튜브 수익화 조건 확인`은 기본값에서 빼고 기존 기기 저장본에서도 마이그레이션(`nomad-monetization-routine-2026-12-01`)으로 정리
 - `sw.js` 캐시 `v6` → `v8`. 쿠파스 날짜 키는 최근 60일만 남김
 
+## 확인한 것 (2026-12-01 저녁 — 시드니 콘서트 2/20 · 2/21 좌석 확정, 캐시 v16)
+
+- 💜 `호주·메모` CONCERTS 카드 **시드니 2건** 좌석·공연 상세 반영 (Ticketmaster 좌석 확인 스크린샷 2026-12-01)
+  - **2/20 (토) 시드니 1일차**: **5:00 PM · BTS WORLD TOUR 'ARIRANG' IN SYDNEY** · **SEC B19 · ROW A · SEATS 5-3 (3인 연석)** · 아코르 스타디움(Edwin Flack Ave, Sydney Olympic Park NSW 2127) · 금액은 사진에 없어 `1인 금액 업데이트 예정`
+  - **2/21 (일) 시드니 2일차**: **5:00 PM · BTS WORLD TOUR 'ARIRANG' IN SYDNEY** · **SEC S134-1 · ROW 14 · SEATS 1-3 (3인 연석)** · 같은 공연장 · `1인 금액 업데이트 예정`
+  - 두 카드의 옛 문구 `좌석 · 1인 금액 업데이트 예정`(pending 줄)은 없앴습니다
+- 🗓️ 타임라인 `2/20 (토)`·`2/21 (일)` 줄에 **`17:00`** 과 좌석 요약(`아코르 스타디움 · SEC B19 ROW A 5-3 (3인 연석)` / `아코르 스타디움 · SEC S134-1 ROW 14 1-3 (3인 연석)`)을 넣었습니다 (2/12·2/13 멜버른 줄은 그대로)
+- `sw.js` 캐시 `v15` → **`v16`**
+- 라이브 `https://suniquekim84-gif.github.io/sunique/` 390×844·1024px 실브라우저(PIN `0613`): 콘서트 4건 · 카드 순서 타임라인 → 항공권 → 숙소 → 콘서트 → 메모 유지, 서비스워커 `seonjeong-office-v16` 제어, 라이브 `sw.js`·`js/data.js` 로컬과 동일, 가로 넘침 0건, 카드 안쪽 요소 넘침 0건, 콘솔·페이지 에러 0건, 실패 요청 0건 — 로컬 검증 54건(`scripts/verify_office_sydney_seats_local.py`)·라이브 검증(`scripts/verify_office_sydney_seats_live.py`) 전부 통과
+- 스크린샷: `../secretary-office-shots/live-au-sydney/` — `live390-concert.png` · `live390-au.png` · `live1024-au.png`
+- 구글 캘린더(`suniquekim84@gmail.com`)는 새 일정 없이 **기존 종일 일정 설명만 보강**: 2027-02-20 `BTS 콘서트 · 시드니 (1일차)` → `5:00 PM (시드니 현지) · Accor Stadium · SEC B19 / ROW A / SEATS 5-3 (3인 연석)` / 2027-02-21 `BTS 콘서트 · 시드니 (2일차)` → `5:00 PM (시드니 현지) · Accor Stadium · SEC S134-1 / ROW 14 / SEATS 1-3 (3인 연석)` (종일 일정·알림 그대로)
+
 ## 확인한 것 (2026-12-01 — 대한항공 왕복 KE 0409·KE 0402 + 2/13 VIP 티켓, 캐시 v15, `02e734f`)
 
 - ✈️ `호주·메모` FLIGHTS 카드 **2/10 출국편**: **대한항공 KE 0409** · 인천국제공항 **T2(제2여객터미널)** → 멜버른 공항(툴라마린) T2 국제선 · 08:00 → 20:30 · **무료 수하물 1개** · **왕복 ₩1,195,885**(1인 · 신용카드 · NOL 예매 · 쿠폰 ₩62,415 할인)
