@@ -201,7 +201,7 @@ window.SOAustralia = {
     { date: '2/10 (수)', time: '20:30', title: '멜버른 도착', detail: '홀리데이 인 멜버른 에어포트 체크인' },
     { date: '2/11 (목)', time: '', title: '멜버른 시내 숙소 이동', detail: 'Stylish Apt in West Side Place (2/11~17)' },
     { date: '2/12 (금)', time: '', title: 'BTS 콘서트 · 멜버른 (1일차)', detail: '멜버른 공연' },
-    { date: '2/13 (토)', time: '', title: 'BTS 콘서트 · 멜버른 (2일차)', detail: '멜버른 공연' },
+    { date: '2/13 (토)', time: '17:00', title: 'BTS 콘서트 · 멜버른 (2일차)', detail: 'SEC A11 ROW D SEAT 2 · Soundcheck VIP' },
     { date: '2/17 (수)', time: '14:00', title: '시드니로 이동 (VA 849)', detail: '14:00 MEL → 15:25 SYD · PNR URZHAL · 숙소: Strathfield 2BR Apt (2/17~22)' },
     { date: '2/18 (목)', time: '', title: '제이홉 생일', detail: '축하 메시지' },
     { date: '2/20 (토)', time: '', title: 'BTS 콘서트 · 시드니 (1일차)', detail: '시드니 공연' },
@@ -283,7 +283,7 @@ window.SOAustralia = {
   ],
 
   /* 💜 콘서트 정보 — BTS 멜버른 2회 · 시드니 2회 (표시 전용)
-     공연장 주소는 Google Maps 조회 결과, 패키지·구역·복장은 예약 확인 내용 기준입니다. */
+     공연장 주소는 Google Maps 조회 결과, 패키지·구역·복장·좌석·주문번호는 예약 확인 내용(Ticketmaster·AFL Event Office) 기준입니다. */
   concerts: [
     {
       id: 'c1', dates: '2/12 (금)', city: '멜버른', day: '1일차',
@@ -301,7 +301,14 @@ window.SOAustralia = {
       id: 'c2', dates: '2/13 (토)', city: '멜버른', day: '2일차',
       venue: '마블 스타디움', address: '740 Bourke St, Docklands VIC 3008',
       mapUrl: 'https://maps.google.com/?cid=1082084875369110000',
-      package: '', booking: '', facts: [], pending: '좌석 · 1인 금액 업데이트 예정'
+      package: 'BTS Soundcheck VIP Experience',
+      booking: '주문 77-55324/AU2 · Ticketmaster',
+      facts: [
+        { k: '공연', v: "5:00 PM · BTS WORLD TOUR 'ARIRANG' IN MELBOURNE" },
+        { k: '좌석', v: 'SEC A11 · ROW D · SEAT 2' },
+        { k: '입장', v: '모바일 티켓 · 바코드는 공연 전 생성' }
+      ],
+      amount: 'A$662 (1인)'
     },
     {
       id: 'c3', dates: '2/20 (토)', city: '시드니', day: '1일차',
