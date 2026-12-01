@@ -204,8 +204,8 @@ window.SOAustralia = {
     { date: '2/13 (토)', time: '17:00', title: 'BTS 콘서트 · 멜버른 (2일차)', detail: 'SEC A11 ROW D SEAT 2 · Soundcheck VIP' },
     { date: '2/17 (수)', time: '14:00', title: '시드니로 이동 (VA 849)', detail: '14:00 MEL → 15:25 SYD · PNR URZHAL · 숙소: Strathfield 2BR Apt (2/17~22)' },
     { date: '2/18 (목)', time: '', title: '제이홉 생일', detail: '축하 메시지' },
-    { date: '2/20 (토)', time: '17:00', title: 'BTS 콘서트 · 시드니 (1일차)', detail: '아코르 스타디움 · SEC B19 ROW A 5-3 (3인 연석)' },
-    { date: '2/21 (일)', time: '17:00', title: 'BTS 콘서트 · 시드니 (2일차)', detail: '아코르 스타디움 · SEC S134-1 ROW 14 1-3 (3인 연석)' },
+    { date: '2/20 (토)', time: '17:00', title: 'BTS 콘서트 · 시드니 (1일차)', detail: '아코르 스타디움 · SEC B19 ROW A 3-5 (3인 연석) · Soundcheck VIP' },
+    { date: '2/21 (일)', time: '17:00', title: 'BTS 콘서트 · 시드니 (2일차)', detail: '아코르 스타디움 · SEC S134-1 ROW 14 1-3 (3인 연석) · 일반석' },
     { date: '2/22 (월)', time: '21:55', title: '시드니 출발', detail: '인천으로' },
     { date: '2/23 (화)', time: '06:35', title: '인천공항 입국', detail: '여행 마무리' }
   ],
@@ -315,10 +315,10 @@ window.SOAustralia = {
       id: 'c3', dates: '2/20 (토)', city: '시드니', day: '1일차',
       venue: '아코르 스타디움', address: 'Edwin Flack Ave, Sydney Olympic Park NSW 2127',
       mapUrl: 'https://maps.google.com/?cid=964232627734048118',
-      package: '', booking: '',
+      package: 'BTS Soundcheck VIP Experience', booking: '',
       facts: [
         { k: '공연', v: "5:00 PM · BTS WORLD TOUR 'ARIRANG' IN SYDNEY" },
-        { k: '좌석', v: 'SEC B19 · ROW A · SEATS 5-3 (3인 연석)' }
+        { k: '좌석', v: 'SEC B19 · ROW A · SEATS 3-5 (3인 연석)' }
       ],
       amount: '1인 금액 업데이트 예정'
     },
@@ -326,7 +326,7 @@ window.SOAustralia = {
       id: 'c4', dates: '2/21 (일)', city: '시드니', day: '2일차',
       venue: '아코르 스타디움', address: 'Edwin Flack Ave, Sydney Olympic Park NSW 2127',
       mapUrl: 'https://maps.google.com/?cid=964232627734048118',
-      package: '', booking: '',
+      package: '일반석', booking: '',
       facts: [
         { k: '공연', v: "5:00 PM · BTS WORLD TOUR 'ARIRANG' IN SYDNEY" },
         { k: '좌석', v: 'SEC S134-1 · ROW 14 · SEATS 1-3 (3인 연석)' }

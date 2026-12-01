@@ -26,21 +26,26 @@
   - **최종 1인 실질 예상 부담액 약 ₩5,118,250**(회수 후 기준) / 각주: `국내선 동행 2인분 (은영·연화): A$258 (약 ₩227,400 · 정산 대상)`
   - 합계·최종액은 `budget.items`·`budget.recoveries` 금액을 더하고 빼서 화면에서 계산합니다
 - 💜 CONCERTS **2/13 (토)** 금액을 `A$662 (1인)` → **`A$662 · 약 ₩761,340 (1인)`** 으로 보강하고, 그 아래 작은 줄 **`2장 총 ₩1,522,679 결제 (선정+연화 · 1장 정산 예정)`** 추가 (공연·좌석·주문 77-55324/AU2 정보 그대로)
+- 💜 시드니 두 날 **티켓 등급** 반영 (사용자 확인 사진 2장 `42260`·`42261`, 2026-12-01)
+  - **2/20 (토) 시드니 1일차**: **BTS Soundcheck VIP Experience** · **SEC B19 · ROW A · SEATS 3-5 (3인 연석)** — 사진 상단 `20일 vip`, `SECTION B19 / ROW A / SEATS 3-5`, `×3 Seats together`. 이전 기록의 `SEATS 5-3`은 **`3-5`로 정정**
+  - **2/21 (일) 시드니 2일차**: **일반석** · **SEC S134-1 · ROW 14 · SEATS 1-3 (3인 연석)** — 사진 상단 `21 일반`, `×3 Seats together`
+  - 두 날 금액은 사진에 없어 그대로 `1인 금액 업데이트 예정`
+- 🗓️ 타임라인도 맞춰 수정: `2/20 (토)` → `아코르 스타디움 · SEC B19 ROW A 3-5 (3인 연석) · Soundcheck VIP` / `2/21 (일)` → `아코르 스타디움 · SEC S134-1 ROW 14 1-3 (3인 연석) · 일반석`
 - `sw.js` 캐시 `v16` → **`v17`**
-- 라이브 `https://suniquekim84-gif.github.io/sunique/` 390×844 · 1024px · 360px 실브라우저(PIN `0613`): 카드 순서 타임라인 → 항공권 → 숙소 → 콘서트 → **비용** → 메모, 금액·합계·최종액 표시, 가로 넘침 0건, 카드 안쪽 요소 넘침 0건, 콘솔·페이지 에러 0건, 실패 요청 0건 — 로컬 검증 92건(`scripts/verify_office_au_budget_local.py`)·라이브 검증(`scripts/verify_office_au_budget_live.py`) 전부 통과
+- 라이브 `https://suniquekim84-gif.github.io/sunique/` 390×844 · 1024px · 360px 실브라우저(PIN `0613`): 카드 순서 타임라인 → 항공권 → 숙소 → 콘서트(시드니 2일 등급 포함) → **비용** → 메모, 금액·합계·최종액 표시, 가로 넘침 0건, 카드 안쪽 요소 넘침 0건, 콘솔·페이지 에러 0건, 실패 요청 0건 — 로컬 검증 94건(`scripts/verify_office_au_budget_local.py`)·라이브 검증(`scripts/verify_office_au_budget_live.py`) 전부 통과
 - 스크린샷: `../secretary-office-shots/live-au-budget/` — `live390-budget.png` · `live390-concert.png` · `live390-au.png` · `live1024-budget.png`
 
 ## 확인한 것 (2026-12-01 저녁 — 시드니 콘서트 2/20 · 2/21 좌석 확정, 캐시 v16)
 
 - 💜 `호주·메모` CONCERTS 카드 **시드니 2건** 좌석·공연 상세 반영 (Ticketmaster 좌석 확인 스크린샷 2026-12-01)
-  - **2/20 (토) 시드니 1일차**: **5:00 PM · BTS WORLD TOUR 'ARIRANG' IN SYDNEY** · **SEC B19 · ROW A · SEATS 5-3 (3인 연석)** · 아코르 스타디움(Edwin Flack Ave, Sydney Olympic Park NSW 2127) · 금액은 사진에 없어 `1인 금액 업데이트 예정`
+  - **2/20 (토) 시드니 1일차**: **5:00 PM · BTS WORLD TOUR 'ARIRANG' IN SYDNEY** · **SEC B19 · ROW A · SEATS 5-3 (3인 연석)** *(이후 사진 확인으로 `3-5`로 정정 — 아래 v17)* · 아코르 스타디움(Edwin Flack Ave, Sydney Olympic Park NSW 2127) · 금액은 사진에 없어 `1인 금액 업데이트 예정`
   - **2/21 (일) 시드니 2일차**: **5:00 PM · BTS WORLD TOUR 'ARIRANG' IN SYDNEY** · **SEC S134-1 · ROW 14 · SEATS 1-3 (3인 연석)** · 같은 공연장 · `1인 금액 업데이트 예정`
   - 두 카드의 옛 문구 `좌석 · 1인 금액 업데이트 예정`(pending 줄)은 없앴습니다
 - 🗓️ 타임라인 `2/20 (토)`·`2/21 (일)` 줄에 **`17:00`** 과 좌석 요약(`아코르 스타디움 · SEC B19 ROW A 5-3 (3인 연석)` / `아코르 스타디움 · SEC S134-1 ROW 14 1-3 (3인 연석)`)을 넣었습니다 (2/12·2/13 멜버른 줄은 그대로)
 - `sw.js` 캐시 `v15` → **`v16`**
 - 라이브 `https://suniquekim84-gif.github.io/sunique/` 390×844·1024px 실브라우저(PIN `0613`): 콘서트 4건 · 카드 순서 타임라인 → 항공권 → 숙소 → 콘서트 → 메모 유지, 서비스워커 `seonjeong-office-v16` 제어, 라이브 `sw.js`·`js/data.js` 로컬과 동일, 가로 넘침 0건, 카드 안쪽 요소 넘침 0건, 콘솔·페이지 에러 0건, 실패 요청 0건 — 로컬 검증 54건(`scripts/verify_office_sydney_seats_local.py`)·라이브 검증(`scripts/verify_office_sydney_seats_live.py`) 전부 통과
 - 스크린샷: `../secretary-office-shots/live-au-sydney/` — `live390-concert.png` · `live390-au.png` · `live1024-au.png`
-- 구글 캘린더(`suniquekim84@gmail.com`)는 새 일정 없이 **기존 종일 일정 설명만 보강**: 2027-02-20 `BTS 콘서트 · 시드니 (1일차)` → `5:00 PM (시드니 현지) · Accor Stadium · SEC B19 / ROW A / SEATS 5-3 (3인 연석)` / 2027-02-21 `BTS 콘서트 · 시드니 (2일차)` → `5:00 PM (시드니 현지) · Accor Stadium · SEC S134-1 / ROW 14 / SEATS 1-3 (3인 연석)` (종일 일정·알림 그대로)
+- 구글 캘린더(`suniquekim84@gmail.com`)는 새 일정 없이 **기존 종일 일정 설명만 보강**: 2027-02-20 `BTS 콘서트 · 시드니 (1일차)` → `5:00 PM (시드니 현지) · Accor Stadium · SEC B19 / ROW A / SEATS 5-3 (3인 연석)` *(좌석 `3-5`·등급은 v17에서 정정)* / 2027-02-21 `BTS 콘서트 · 시드니 (2일차)` → `5:00 PM (시드니 현지) · Accor Stadium · SEC S134-1 / ROW 14 / SEATS 1-3 (3인 연석)` (종일 일정·알림 그대로)
 
 ## 확인한 것 (2026-12-01 — 대한항공 왕복 KE 0409·KE 0402 + 2/13 VIP 티켓, 캐시 v15, `02e734f`)
 
