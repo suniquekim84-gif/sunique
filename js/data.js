@@ -308,7 +308,8 @@ window.SOAustralia = {
         { k: '좌석', v: 'SEC A11 · ROW D · SEAT 2' },
         { k: '입장', v: '모바일 티켓 · 바코드는 공연 전 생성' }
       ],
-      amount: 'A$662 (1인)'
+      amount: 'A$662 · 약 ₩761,340 (1인)',
+      note: '2장 총 ₩1,522,679 결제 (선정+연화 · 1장 정산 예정)'
     },
     {
       id: 'c3', dates: '2/20 (토)', city: '시드니', day: '1일차',
@@ -332,5 +333,45 @@ window.SOAustralia = {
       ],
       amount: '1인 금액 업데이트 예정'
     }
-  ]
+  ],
+
+  /* 💰 비용 · 정산 — 1인 기준 (2026-12-01 정리)
+     금액은 실제 결제·정산 내역 기준입니다. 국내선·숙소처럼 나눈 값은 반올림해 `약`으로 표시합니다.
+     최종 부담액 = 지출 합계 − 회수 예정 합계 (app.js에서 계산해 표시) */
+  budget: {
+    party: 3,
+    items: [
+      {
+        id: 'b1', label: '국제선 항공', detail: '대한항공 왕복 · NOL 결제',
+        amount: 1195885, state: '결제 완료'
+      },
+      {
+        id: 'b2', label: '호주 국내선', detail: '버진 VA 849 · A$129', memo: '3인 A$387 중 1인분',
+        amount: 113700, approx: true, state: '결제 완료'
+      },
+      {
+        id: 'b3', label: '숙소 3곳', detail: '12박 · 3인 기준 1인',
+        amount: 1138325, approx: true
+      },
+      {
+        id: 'b4', label: '콘서트 기존 4회', detail: '2/12 패키지 + 2/13·20·21',
+        amount: 2314485, state: '3인 정산 완료'
+      },
+      {
+        id: 'b5', label: '콘서트 2/13 VIP 2장', detail: '선정+연화 선결제',
+        amount: 1522679, state: '결제 완료'
+      }
+    ],
+    recoveries: [
+      {
+        id: 'v1', label: '2/13 일반석 1장 양도금', detail: '양도 전',
+        amount: 405484
+      },
+      {
+        id: 'v2', label: '연화 언니 2/13 VIP 1장 정산금', detail: '미정산',
+        amount: 761340
+      }
+    ],
+    note: '국내선 동행 2인분 (은영·연화): A$258 (약 ₩227,400 · 정산 대상)'
+  }
 };

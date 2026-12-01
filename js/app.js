@@ -834,6 +834,7 @@
           }).join('') + '</ul>'
         : '') +
       (c.amount ? '<p class="cc-amount">' + esc(c.amount) + '</p>' : '') +
+      (c.note ? '<p class="cc-note">' + esc(c.note) + '</p>' : '') +
       (c.pending ? '<p class="cc-pending">' + esc(c.pending) + '</p>' : '') +
     '</article>';
   }
@@ -852,6 +853,52 @@
         '<span class="card-hint">' + count + '회 · ' + esc(cities) + '</span>' +
       '</div>' +
       '<div class="info-list">' + list.map(concertRow).join('') + '</div>' +
+    '</section>';
+  }
+
+  /* ---------- 💰 비용 · 정산 카드 (호주·메모 · 표시 전용) ---------- */
+  function budgetRow(x, minus) {
+    return '<li class="bg-item">' +
+      '<span class="bg-main">' +
+        '<span class="bg-name">' + esc(x.label) + '</span>' +
+        (x.detail ? '<small>' + esc(x.detail) + '</small>' : '') +
+        (x.memo ? '<small class="bg-memo">' + esc(x.memo) + '</small>' : '') +
+      '</span>' +
+      '<span class="bg-amt">' +
+        '<b>' + (minus ? '−' : '') + (x.approx ? '약 ' : '') + wonSym(x.amount) + '</b>' +
+        (x.state ? '<em>' + esc(x.state) + '</em>' : '') +
+      '</span>' +
+    '</li>';
+  }
+
+  function budgetCard() {
+    var au = window.SOAustralia || {};
+    var b = au.budget;
+    if (!b || !Array.isArray(b.items) || !b.items.length) return '';
+    var recs = Array.isArray(b.recoveries) ? b.recoveries : [];
+    var sum = function (arr) {
+      return arr.reduce(function (n, x) { return n + (Number(x.amount) || 0); }, 0);
+    };
+    var itemTotal = sum(b.items), recTotal = sum(recs);
+    var final = itemTotal - recTotal;
+
+    return '<section class="card info-card budget-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">💰 BUDGET · 비용 · 정산</span>' +
+        '<span class="card-hint">1인 기준</span>' +
+      '</div>' +
+      '<p class="bg-sec">지출 내역 <span>1인</span></p>' +
+      '<ul class="bg-list">' + b.items.map(function (x) { return budgetRow(x, false); }).join('') + '</ul>' +
+      '<p class="bg-total">지출 합계 <b>' + wonSym(itemTotal) + '</b>' +
+        '<small>' + (b.party ? b.party + '인 여행 · 숙소·국내선은 1인분으로 나눈 값' : '') + '</small></p>' +
+      (recs.length
+        ? '<p class="bg-sec">회수 예정 <span>콘서트</span></p>' +
+          '<ul class="bg-list is-minus">' + recs.map(function (x) { return budgetRow(x, true); }).join('') + '</ul>' +
+          '<p class="bg-total is-minus">회수 예정 합계 <b>−' + wonSym(recTotal) + '</b></p>'
+        : '') +
+      '<p class="bg-final">최종 1인 실질 예상 부담액 <b>약 ' + wonSym(final) + '</b>' +
+        '<small>회수 후 기준' + (recs.length ? ' · 지출 ' + wonSym(itemTotal) + ' − 회수 ' + wonSym(recTotal) : '') + '</small></p>' +
+      (b.note ? '<p class="info-foot">' + esc(b.note) + '</p>' : '') +
     '</section>';
   }
 
@@ -892,6 +939,7 @@
         flightsCard() +
         staysCard() +
         concertsCard() +
+        budgetCard() +
 
         '<section class="card">' +
           '<div class="card-head">' +

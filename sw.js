@@ -1,6 +1,6 @@
 /* 선정 비서실 — 오프라인 캐시 (서비스 워커)
    홈 화면에 추가한 뒤 인터넷이 잠깐 끊겨도 열리도록 정적 파일만 저장합니다. */
-var CACHE = 'seonjeong-office-v16';
+var CACHE = 'seonjeong-office-v17';
 
 var ASSETS = [
   './',

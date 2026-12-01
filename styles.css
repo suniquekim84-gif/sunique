@@ -1058,7 +1058,51 @@ a { color: inherit; }
 .concert .info-facts .if-k { color: #6A4A9A; }
 .concert .info-facts li { color: #6E6252; }
 .cc-amount { margin: 9px 0 0; font-size: 11.5px; font-weight: 800; color: #6A4A9A; }
+.cc-note { margin: 4px 0 0; font-size: 10.5px; font-weight: 800; line-height: 1.45; color: #8A76B5; overflow-wrap: anywhere; }
 .cc-pending { margin: 9px 0 0; font-size: 10.5px; font-weight: 800; color: #9C8CBE; }
+
+/* 비용 · 정산 */
+.budget-card { background: linear-gradient(160deg, #FFFCF5 0%, #FAF2E2 100%); border-color: #EFE1C7; }
+.bg-sec {
+  margin: 12px 2px 0; display: flex; align-items: baseline; gap: 6px;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.01em; color: #A08B63;
+}
+.bg-sec:first-of-type { margin-top: 2px; }
+.bg-sec span { font-size: 10px; font-weight: 800; color: #B9A478; }
+.bg-list { list-style: none; margin: 7px 0 0; padding: 0; display: grid; gap: 6px; }
+.bg-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #F1E5D0; border-radius: 14px;
+  background: #FFFEFB;
+}
+.bg-main { flex: 1 1 auto; min-width: 0; }
+.bg-name { display: block; font-size: 12.5px; font-weight: 800; line-height: 1.4; color: #3B3126; word-break: keep-all; }
+.bg-main small { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700; line-height: 1.45; color: #A2947F; word-break: keep-all; overflow-wrap: break-word; }
+.bg-main .bg-memo { color: #B3A083; }
+.bg-amt { flex: 0 0 auto; text-align: right; }
+.bg-amt b { display: block; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; color: #2B241E; white-space: nowrap; }
+.bg-amt em { display: block; margin-top: 2px; font-style: normal; font-size: 10px; font-weight: 800; color: #A08B63; white-space: nowrap; }
+.bg-list.is-minus .bg-item { border-color: #F1DCD2; background: #FFFBF8; }
+.bg-list.is-minus .bg-amt b { color: #B4573F; }
+.bg-list.is-minus .bg-amt em { color: #C08A79; }
+.bg-total {
+  margin: 10px 2px 0; padding-top: 9px; border-top: 1px dashed #EBDCBF;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
+  font-size: 11.5px; font-weight: 800; color: #7E5C1C;
+}
+.bg-total b { font-size: 13px; }
+.bg-total small { flex: 1 1 100%; font-size: 10px; font-weight: 700; color: #A2947F; }
+.bg-total.is-minus { color: #B4573F; border-top-style: dotted; }
+.bg-final {
+  margin: 12px 0 0; padding: 12px 13px;
+  border: 1px solid #E9CE95; border-radius: 16px;
+  background: linear-gradient(135deg, #FDF1D6 0%, #FBE4B9 100%);
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
+  font-size: 11.5px; font-weight: 800; color: #6A4A13;
+}
+.bg-final b { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: #4A3308; white-space: nowrap; }
+.bg-final small { flex: 1 1 100%; font-size: 10px; font-weight: 700; color: #97743A; }
 
 /* ---------- 하단 ---------- */
 .foot {
