@@ -31,6 +31,7 @@
   - **2/21 (일) 시드니 2일차**: **일반석** · **SEC S134-1 · ROW 14 · SEATS 1-3 (3인 연석)** — 사진 상단 `21 일반`, `×3 Seats together`
   - 두 날 금액은 사진에 없어 그대로 `1인 금액 업데이트 예정`
 - 🗓️ 타임라인도 맞춰 수정: `2/20 (토)` → `아코르 스타디움 · SEC B19 ROW A 3-5 (3인 연석) · Soundcheck VIP` / `2/21 (일)` → `아코르 스타디움 · SEC S134-1 ROW 14 1-3 (3인 연석) · 일반석`
+- 📅 구글 캘린더(`suniquekim84@gmail.com`) 종일 일정 설명도 사진 기준으로 정정 — 2027-02-20 `5:00 PM (시드니 현지) · Accor Stadium · BTS Soundcheck VIP Experience · SEC B19 / ROW A / SEATS 3-5 (3인 연석)` / 2027-02-21 `5:00 PM (시드니 현지) · Accor Stadium · 일반석 · SEC S134-1 / ROW 14 / SEATS 1-3 (3인 연석)` (종일·30분 전 팝업 알림 그대로)
 - `sw.js` 캐시 `v16` → **`v17`**
 - 라이브 `https://suniquekim84-gif.github.io/sunique/` 390×844 · 1024px · 360px 실브라우저(PIN `0613`): 카드 순서 타임라인 → 항공권 → 숙소 → 콘서트(시드니 2일 등급 포함) → **비용** → 메모, 금액·합계·최종액 표시, 가로 넘침 0건, 카드 안쪽 요소 넘침 0건, 콘솔·페이지 에러 0건, 실패 요청 0건 — 로컬 검증 94건(`scripts/verify_office_au_budget_local.py`)·라이브 검증(`scripts/verify_office_au_budget_live.py`) 전부 통과
 - 스크린샷: `../secretary-office-shots/live-au-budget/` — `live390-budget.png` · `live390-concert.png` · `live390-au.png` · `live1024-budget.png`
