@@ -257,7 +257,8 @@ window.SOAustralia = {
   ],
 
   /* 🏨 숙소 정보 — 확정된 숙소 3곳 (표시 전용)
-     주소·거리·시간은 Google Maps places·directions 조회 결과(2026-12-01) 그대로입니다. */
+     주소·거리·시간은 Google Maps places·directions 조회 결과(2026-12-01) 그대로입니다.
+     `note`는 숙소 카드 안 작은 안내 상자로 그려집니다(셔틀 탑승 위치·위치 설명). */
   stays: [
     {
       id: 'h1', from: '2/10', to: '2/11', nights: '1박', city: '멜버른',
@@ -265,8 +266,17 @@ window.SOAustralia = {
       address: '10/14 Centre Rd, Melbourne Airport VIC 3045',
       mapUrl: 'https://maps.google.com/?cid=13499816127134340737',
       facts: [
-        { k: '도보', v: '멜버른 공항 T2까지 10분 · 0.6km' }
-      ]
+        { k: '도보', v: '멜버른 공항 T2까지 10분 · 0.6km' },
+        { k: '셔틀', v: '공항 → 호텔 무료 · 24시간 요청 운행' }
+      ],
+      note: {
+        head: '🚐 공항 → 호텔 무료 셔틀 24시간',
+        lines: [
+          "T1·T2 사이 지상층 갈색 'Hotels and Off Airport Parking Buses' 안내판 앞에서 기다려요",
+          '초록 H 로고 흰색 셔틀 · 프런트 +61 3 9933 5111 / 왓츠앱 +61 404 010 715 로 부르면 와요 (공항 와이파이로 왓츠앱을 쓰면 국제전화 요금이 없어요)',
+          '23kg 넘는 짐은 직원이 들어 주지 않아요 — 직접 싣고 내려야 해요 / 호텔 → 공항은 1인 A$3 (12세 이하 무료)'
+        ]
+      }
     },
     {
       id: 'h2', from: '2/11', to: '2/17', nights: '6박', city: '멜버른',
@@ -282,15 +292,59 @@ window.SOAustralia = {
     {
       id: 'h3', from: '2/17', to: '2/22', nights: '5박', city: '시드니',
       name: '2BR Apt in Strathfield Sleeps 6', status: '확정됨', price: 1505044,
-      address: '상세 주소 미입력 · 스트래스필드(Strathfield NSW 2135) 기준',
-      mapUrl: '',
+      address: '52/48 Cooper St, Strathfield NSW 2135, Australia',
+      mapUrl: 'https://www.google.com/maps/search/?api=1&query=48+Cooper+St,+Strathfield+NSW+2135',
       facts: [
-        { k: '전철', v: '시드니 공항 T2에서 32분 · 18.8km (T8 → T1)' },
-        { k: '차', v: '시드니 공항 T1까지 17분 · 15.5km (유료도로)' },
-        { k: '버스', v: '아코르 스타디움까지 22분 · 5.6km (526번 · 차 13분)' }
-      ]
+        { k: '공항 T2', v: '시드니 공항 T2(국내선)에서 전철 32분 · 18.8km (T8 → T1)' },
+        { k: '공항 T1', v: '시드니 공항 T1까지 차로 약 16분 · 15.5km (M4/M8 · 3인+캐리어 우버 XL 추천)' },
+        { k: '갈 때', v: '아코르 스타디움 4.3km · 일반 우버 약 7~10분 또는 도보 4분(Parramatta Rd at Nipper St) 526번 버스 총 15분 직통' },
+        { k: '올 때', v: '밤: Olympic Park → Lidcombe → Strathfield 역 전철 + 도보 12분(800m) / 역에서 우버 3~4분' },
+        { k: '역', v: 'Strathfield 역까지 도보 12분 · 0.8km' }
+      ],
+      note: {
+        head: '📍 Queen St · Cooper St 일대',
+        lines: [
+          '52/48 Cooper St — Queen St · Cooper St가 만나는 모퉁이, Eden Music Academy와 같은 단지예요',
+          '시드니 공항 T1에서는 M4·M8 타고 바로 와요 (3인 + 캐리어면 우버 XL)'
+        ]
+      }
     }
   ],
+
+  /* 🚌 교통 · 셔틀 안내 (2026-12-01 추가, 표시 전용)
+     멜버른: IHG 홀리데이 인 멜버른 에어포트 공식 셔틀 안내 — 365일 24시간 요청 운행, 공항 → 호텔 무료,
+     T1·T2 사이 지상층 갈색 'Hotels and Off Airport Parking Buses' 안내판, 초록 H 흰색 셔틀,
+     프런트 03 9933 5111 · 당직 매니저 왓츠앱 +61 404 010 715, 23kg 초과 짐은 직원이 들어 주지 않음,
+     호텔 → 공항은 1인 A$3(12세 이하 무료).
+     시드니: Google Maps 경로(2026-12-01, 숙소 Queen St · Cooper St 기준) — T1 16분 15.5km(M4/M8),
+     아코르 스타디움 4.3km 7분, 526번 버스(Parramatta Rd at Nipper St) 15분, Strathfield 역 도보 12분 0.8km. */
+  transit: {
+    melbourne: {
+      title: '멜버른 · 홀리데이 인 공항 셔틀',
+      tag: '공항 → 호텔 무료 · 24시간',
+      steps: [
+        '짐 찾고 T1·T2 사이 지상층으로 이동',
+        "갈색 'Hotels and Off Airport Parking Buses' 안내판 앞에서 기다리기",
+        '초록 H 로고 흰색 셔틀 타기 — 미리 부르면 밤에도 와요'
+      ],
+      phone: '+61 3 9933 5111',
+      phoneHref: 'tel:+61399335111',
+      whatsapp: '+61 404 010 715',
+      whatsappHref: 'https://wa.me/61404010715',
+      message: 'Hello! We have a reservation at Holiday Inn Melbourne Airport tonight. We are at the shuttle pick-up point between T1 and T2. There are 3 of us with 3 large suitcases. Could you please send the complimentary shuttle? Thank you!',
+      warn: '23kg 넘는 캐리어는 직원이 들어 주지 않아요 — 직접 실어야 해요 · 호텔 → 공항은 1인 A$3 (12세 이하 무료)'
+    },
+    sydney: {
+      title: '시드니 · 스트래스필드 숙소 동선',
+      tag: 'Queen St · Cooper St',
+      rows: [
+        { k: '공항 T1', v: '차로 약 16분 · 15.5km (M4/M8 · 3인+캐리어는 우버 XL)' },
+        { k: '아코르 갈 때', v: '4.3km · 일반 우버 약 7~10분 / 도보 4분(Parramatta Rd at Nipper St)에서 526번 버스 총 15분 직통' },
+        { k: '아코르 올 때', v: '밤 퇴장은 Olympic Park → Lidcombe → Strathfield 역 전철 + 도보 12분(800m) / 역에서 우버 3~4분' },
+        { k: '역', v: 'Strathfield 역까지 도보 12분 · 0.8km' }
+      ]
+    }
+  },
 
   /* 💜 콘서트 정보 — BTS 멜버른 2회 · 시드니 2회 (표시 전용)
      공연장 주소는 Google Maps 조회 결과, 패키지·구역·복장·좌석·주문번호는 예약 확인 내용(Ticketmaster·AFL Event Office) 기준입니다. */

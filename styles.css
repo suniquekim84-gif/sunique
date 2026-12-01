@@ -1050,6 +1050,11 @@ a { color: inherit; }
 .stay-price { margin-left: auto; text-align: right; }
 .stay-price b { display: block; font-size: 13px; font-weight: 800; color: #2F5B41; white-space: nowrap; }
 .stay-price small { display: block; margin-top: 1px; font-size: 10px; font-weight: 700; color: #A2947F; white-space: nowrap; }
+.stay-note { margin: 9px 0 0; padding: 8px 10px; border-radius: 12px; background: #F2F8F1; border: 1px dashed #D7E7D5; }
+.sn-head { margin: 0; font-size: 10.5px; font-weight: 800; color: #3A6B4E; line-height: 1.4; }
+.sn-list { list-style: none; margin: 5px 0 0; padding: 0; display: grid; gap: 3px; }
+.sn-list li { position: relative; padding-left: 9px; font-size: 10.5px; font-weight: 700; line-height: 1.5; color: #6E6252; overflow-wrap: anywhere; }
+.sn-list li::before { content: '·'; position: absolute; left: 1px; color: #7FAE8C; }
 .info-total {
   margin: 11px 2px 2px; padding-top: 10px; border-top: 1px dashed #E3EDE2;
   font-size: 11.5px; font-weight: 800; color: #3A6B4E;
@@ -1057,6 +1062,33 @@ a { color: inherit; }
 }
 .info-total b { font-size: 13px; }
 .info-total small { flex: 1 1 100%; font-size: 10px; font-weight: 700; color: #A2947F; }
+
+/* 교통 · 셔틀 */
+.transit-card { background: linear-gradient(160deg, #FBFDFF 0%, #F1F7FB 100%); border-color: #DEEAF2; }
+.tr { border: 1px solid #E2EDF4; border-radius: 18px; padding: 11px 12px; background: #FDFEFF; }
+.tr-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tr-title { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 800; line-height: 1.4; color: #2C4E63; }
+.tr-tag {
+  flex: 0 0 auto; font-size: 10px; font-weight: 800; color: #2F6A86;
+  background: #E5F1F8; border-radius: 999px; padding: 3px 8px; white-space: nowrap;
+}
+.tr-steps { margin: 8px 0 0; padding-left: 17px; display: grid; gap: 3px; }
+.tr-steps li { font-size: 11px; font-weight: 700; line-height: 1.45; color: #6E6252; overflow-wrap: anywhere; }
+.tr-call { margin: 9px 0 0; font-size: 11px; font-weight: 800; line-height: 1.5; color: #2C4E63; overflow-wrap: anywhere; }
+.tr-call a { color: #1F6E8C; text-decoration: none; border-bottom: 1px solid #BEDCEA; }
+.tr-msg { margin: 9px 0 0; padding: 9px 10px; border-radius: 12px; background: #F1F7FB; border: 1px dashed #CFE4EF; }
+.tr-msg-top { display: flex; align-items: center; gap: 8px; }
+.tr-msg-label { flex: 1 1 auto; min-width: 0; font-size: 10.5px; font-weight: 800; color: #2F6A86; }
+.tr-copy {
+  flex: 0 0 auto; padding: 3px 10px;
+  border: 1px solid #CFE4EF; border-radius: 999px; background: #fff;
+  color: #1F6E8C; font-size: 10.5px; font-weight: 800;
+}
+.tr-copy:active { transform: scale(0.96); }
+.tr-copy.is-done { background: #E3F3EA; border-color: #BFE0CE; color: #2F6A46; }
+.tr-msg-body { margin: 6px 0 0; font-size: 10.5px; font-weight: 700; line-height: 1.55; color: #4E6070; overflow-wrap: anywhere; }
+.tr-warn { margin: 8px 0 0; font-size: 10px; font-weight: 800; line-height: 1.45; color: #A2947F; overflow-wrap: anywhere; }
+.tr-facts .if-k { min-width: 62px; color: #2F6A86; }
 
 /* 콘서트 */
 .concert-card { background: linear-gradient(160deg, #FDFBFF 0%, #F7F2FF 100%); border-color: #EBE3F7; }

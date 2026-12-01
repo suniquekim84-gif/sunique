@@ -795,6 +795,14 @@
             return '<li><span class="if-k">' + esc(x.k) + '</span><span class="if-v">' + esc(x.v) + '</span></li>';
           }).join('') + '</ul>'
         : '') +
+      ((h.note && (h.note.head || (h.note.lines && h.note.lines.length)))
+        ? '<div class="stay-note">' +
+            (h.note.head ? '<p class="sn-head">' + esc(h.note.head) + '</p>' : '') +
+            ((h.note.lines && h.note.lines.length)
+              ? '<ul class="sn-list">' + h.note.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>'
+              : '') +
+          '</div>'
+        : '') +
       '<div class="stay-foot">' +
         (h.price
           ? '<span class="stay-price"><b>1인 약 ' + wonSym(h.price / PARTY) + '</b>' +
@@ -820,6 +828,67 @@
         ? '<p class="info-total">숙소 ' + list.length + '곳 <b>1인 약 ' + wonSym(total / PARTY) + '</b>' +
             '<small>총 ' + wonSym(total) + ' · ' + PARTY + '인 기준</small></p>'
         : '') +
+    '</section>';
+  }
+
+  /* 🚌 TRANSIT · 교통 · 셔틀 — 멜버른 공항 셔틀 호출 + 시드니 숙소 왕복 동선 */
+  function transitCard() {
+    var au = window.SOAustralia || {};
+    var t = au.transit || {};
+    var mel = t.melbourne;
+    var syd = t.sydney;
+    if (!mel && !syd) return '';
+
+    var melBlk = mel
+      ? '<article class="tr">' +
+          '<div class="tr-top">' +
+            '<b class="tr-title">' + esc(mel.title) + '</b>' +
+            (mel.tag ? '<span class="tr-tag">' + esc(mel.tag) + '</span>' : '') +
+          '</div>' +
+          '<ol class="tr-steps">' + (mel.steps || []).map(function (s) {
+            return '<li>' + esc(s) + '</li>';
+          }).join('') + '</ol>' +
+          (mel.phone || mel.whatsapp
+            ? '<p class="tr-call">' +
+                (mel.phone ? '프런트 <a href="' + esc(mel.phoneHref || 'tel:' + String(mel.phone).replace(/[^+\d]/g, '')) + '">' + esc(mel.phone) + '</a>' : '') +
+                (mel.phone && mel.whatsapp ? ' · ' : '') +
+                (mel.whatsapp ? '왓츠앱 <a href="' + esc(mel.whatsappHref || '') + '" target="_blank" rel="noopener">' + esc(mel.whatsapp) + '</a>' : '') +
+              '</p>'
+            : '') +
+          (mel.message
+            ? '<div class="tr-msg">' +
+                '<div class="tr-msg-top">' +
+                  '<span class="tr-msg-label">왓츠앱에 그대로 보내기</span>' +
+                  '<button type="button" class="tr-copy" data-act="copy-transit" aria-label="영어 문구 복사">복사</button>' +
+                '</div>' +
+                '<p class="tr-msg-body">' + esc(mel.message) + '</p>' +
+              '</div>'
+            : '') +
+          (mel.warn ? '<p class="tr-warn">' + esc(mel.warn) + '</p>' : '') +
+        '</article>'
+      : '';
+
+    var sydBlk = syd
+      ? '<article class="tr">' +
+          '<div class="tr-top">' +
+            '<b class="tr-title">' + esc(syd.title) + '</b>' +
+            (syd.tag ? '<span class="tr-tag">' + esc(syd.tag) + '</span>' : '') +
+          '</div>' +
+          ((syd.rows && syd.rows.length)
+            ? '<ul class="info-facts tr-facts">' + syd.rows.map(function (x) {
+                return '<li><span class="if-k">' + esc(x.k) + '</span><span class="if-v">' + esc(x.v) + '</span></li>';
+              }).join('') + '</ul>'
+            : '') +
+        '</article>'
+      : '';
+
+    return '<section class="card info-card transit-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">🚌 TRANSIT · 교통 · 셔틀</span>' +
+        '<span class="card-hint">공항 · 스타디움</span>' +
+      '</div>' +
+      '<div class="info-list">' + melBlk + sydBlk + '</div>' +
+      '<p class="info-foot">멜버른 셔틀은 IHG 공식 안내, 시드니 소요 시간·거리는 Google Maps 경로(2026-12-01) 기준이에요. 우버 요금·소요 시간은 그날 교통 상황에 따라 달라져요</p>' +
     '</section>';
   }
 
@@ -946,6 +1015,7 @@
 
         flightsCard() +
         staysCard() +
+        transitCard() +
         concertsCard() +
         budgetCard() +
 
@@ -1323,6 +1393,40 @@
   })();
 
   /* ---------- 동작 ---------- */
+  function copyTransitMessage(btn) {
+    var au = window.SOAustralia || {};
+    var msg = (au.transit && au.transit.melbourne && au.transit.melbourne.message) || '';
+    if (!msg || !btn) return;
+    function done() {
+      var label = btn.getAttribute('data-label') || btn.textContent;
+      btn.setAttribute('data-label', label);
+      btn.textContent = '복사됨 ✓';
+      btn.classList.add('is-done');
+      setTimeout(function () {
+        btn.textContent = label;
+        btn.classList.remove('is-done');
+      }, 1600);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = msg;
+      ta.setAttribute('readonly', 'readonly');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).then(done, function () { if (fallback()) done(); });
+    } else if (fallback()) {
+      done();
+    }
+  }
+
   function find(arr, id) {
     for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
     return null;
@@ -1338,6 +1442,7 @@
       if (act === 'filter') { workFilter = t.getAttribute('data-f'); render(); return; }
       if (act === 'sched-range') { schedRange = t.getAttribute('data-r') === 'all' ? 'all' : 'month'; render(); return; }
       if (act === 'lock') { if (window.SOLock) window.SOLock.lock(); return; }
+      if (act === 'copy-transit') { copyTransitMessage(t); return; }
 
       var s;
       switch (act) {
