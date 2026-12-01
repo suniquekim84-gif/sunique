@@ -200,7 +200,7 @@
     '2/10 08:00 인천 출국 → 20:30 멜버른 도착',
     '숙소 2/10~11 홀리데이 인 멜버른 에어포트',
     '숙소 2/11~17 Stylish Apt in West Side Place (발코니 · 수영장)',
-    'BTS 콘서트 2/12 · 2/13 멜버른',
+    'BTS 콘서트 2/12 · 2/13 멜버른 (2/12 AFPR-13308)',
     '2/17 14:00 멜버른 → 15:25 시드니 (버진 VA 849 · PNR URZHAL · 좌석 21A/B/C · 위탁 23kg)',
     '숙소 2/17~22 2BR Apt in Strathfield Sleeps 6',
     'BTS 콘서트 2/20 · 2/21 시드니',
@@ -235,6 +235,24 @@
     memo.body = lines.join('\n');
   }
 
+  /* 2026-12-01: 2027-02-12 멜버른 1일차 BTS 콘서트 예약번호 AFPR-13308(AFL Event Office)을
+     호주 여행 메모(m1)의 콘서트 줄에 한 번만 덧붙입니다. 이미 열어 둔 기기의 저장본에서도
+     같은 줄이 두 개로 늘지 않게 줄을 바꿔 넣고, 사용자가 고친 다른 줄은 그대로 둡니다. */
+  var AU_CONCERT_OLD_LINE = 'BTS 콘서트 2/12 · 2/13 멜버른';
+  var AU_CONCERT_NEW_LINE = 'BTS 콘서트 2/12 · 2/13 멜버른 (2/12 AFPR-13308)';
+
+  function addAuConcertBookingNo(saved) {
+    if (!Array.isArray(saved.memos)) return;
+    var memo = null;
+    saved.memos.forEach(function (m) { if (m && m.id === 'm1') memo = m; });
+    if (!memo) return;
+
+    var body = String(memo.body || '');
+    if (body.indexOf('AFPR-13308') !== -1) return;
+    if (body.indexOf(AU_CONCERT_OLD_LINE) === -1) return;
+    memo.body = body.split(AU_CONCERT_OLD_LINE).join(AU_CONCERT_NEW_LINE);
+  }
+
   var MIGRATIONS = [
     { id: 'drop-mail-reminders-2026-11-30', run: dropMailReminders },
     { id: 'sister-birthday-to-memorial-2026-11-30', run: sisterBirthdayToMemorial },
@@ -242,7 +260,8 @@
     { id: 'nomad-monetization-routine-2026-12-01', run: nomadMonetizationRoutine },
     { id: 'add-au-flight-todo-2026-12-01', run: addAuFlightTodo },
     { id: 'au-flight-booked-urhzal-2026-12-01', run: markAuFlightBooked },
-    { id: 'au-concerts-hotels-2026-12-01', run: mergeTripMemo }
+    { id: 'au-concerts-hotels-2026-12-01', run: mergeTripMemo },
+    { id: 'au-afpr-13308-2026-12-01', run: addAuConcertBookingNo }
   ];
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
