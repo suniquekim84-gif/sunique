@@ -767,7 +767,7 @@
         '<span class="card-hint">' + list.length + '구간</span>' +
       '</div>' +
       '<div class="info-list">' + list.map(flightRow).join('') + '</div>' +
-      '<p class="info-foot">2/17 멜버른 → 시드니는 버진 오스트레일리아 예약 사이트에서 조회할 수 있어요</p>' +
+      '<p class="info-foot">2/10 · 2/22 대한항공 왕복은 NOL(인터파크)에서 1인 ₩1,195,885로 결제했고, 2/17 멜버른 → 시드니는 버진 오스트레일리아 예약 사이트에서 조회할 수 있어요</p>' +
     '</section>';
   }
 
