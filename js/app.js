@@ -102,6 +102,10 @@
   function won(n) {
     return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
   }
+  /* 예약 금액은 ₩ 기호로 (예: ₩257,657) */
+  function wonSym(n) {
+    return '₩' + String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
 
   /* 네이버 오늘 클립 챌린지 — 주간 미션: 동영상 3개(+2개) · 게시물 5개(+4개), 단계마다 2,000원 */
   var CLIP_KINDS = {
@@ -701,6 +705,156 @@
     campCard();
   }
 
+  /* ---------- ✈️ 항공권 · 🏨 숙소 · 💜 콘서트 정보 카드 (호주·메모 · 표시 전용) ---------- */
+  var PARTY = 3;   /* 숙소 3인 분담 — 1인 금액은 결제 총액 ÷ 3 */
+
+  function portDetail(p) {
+    if (!p) return '';
+    return esc(p.airport) + ' (' + esc(p.code) + ')' + (p.terminal ? ' · ' + esc(p.terminal) : '');
+  }
+
+  function flightRow(f) {
+    var chips = [];
+    if (f.airline) chips.push('<span class="fl-chip">' + esc(f.airline) + (f.flight ? ' <b>' + esc(f.flight) + '</b>' : '') + '</span>');
+    if (f.pnr) chips.push('<span class="fl-chip is-key">예약번호 <b>' + esc(f.pnr) + '</b></span>');
+    if (f.seats) chips.push('<span class="fl-chip">좌석 <b>' + esc(f.seats) + '</b></span>');
+    if (f.bags) chips.push('<span class="fl-chip">' + esc(f.bags) + '</span>');
+    if (f.note) chips.push('<span class="fl-chip is-soft">' + esc(f.note) + '</span>');
+
+    var money = f.price
+      ? '<p class="fl-price"><span class="fl-price-k">금액</span><b>' + esc(f.price) + '</b>' +
+          (f.priceNote ? '<span class="fl-price-note">' + esc(f.priceNote) + '</span>' : '') + '</p>'
+      : (f.pending ? '<p class="fl-pending">' + esc(f.pending) + '</p>' : '');
+
+    return '<article class="flight">' +
+      '<div class="fl-top">' +
+        '<span class="fl-date">' + esc(f.date) + '</span>' +
+        (f.tag ? '<span class="fl-tag">' + esc(f.tag) + '</span>' : '') +
+      '</div>' +
+      '<div class="fl-route">' +
+        '<div class="fl-port">' +
+          '<b class="fl-time">' + esc(f.dep) + '</b>' +
+          '<span class="fl-name">' + esc(f.from.city) + '</span>' +
+          '<span class="fl-code">' + esc(f.from.code) + '</span>' +
+        '</div>' +
+        '<div class="fl-mid"><span class="fl-line"></span><span class="fl-ico">✈</span><span class="fl-line"></span></div>' +
+        '<div class="fl-port is-arr">' +
+          '<b class="fl-time">' + esc(f.arr) + '</b>' +
+          '<span class="fl-name">' + esc(f.to.city) + '</span>' +
+          '<span class="fl-code">' + esc(f.to.code) + '</span>' +
+          (f.arrDate ? '<span class="fl-day">' + esc(f.arrDate) + ' 도착</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<ul class="fl-detail">' +
+        '<li><span>출발</span>' + portDetail(f.from) + '</li>' +
+        '<li><span>도착</span>' + portDetail(f.to) + '</li>' +
+      '</ul>' +
+      (chips.length ? '<div class="fl-chips">' + chips.join('') + '</div>' : '') +
+      money +
+      (f.url
+        ? '<a class="fl-link" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.linkLabel || '예약 조회') + ' ↗</a>'
+        : '') +
+    '</article>';
+  }
+
+  function flightsCard() {
+    var au = window.SOAustralia || {};
+    var list = Array.isArray(au.flights) ? au.flights : [];
+    if (!list.length) return '';
+    return '<section class="card info-card flight-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">✈️ FLIGHTS · 항공권</span>' +
+        '<span class="card-hint">' + list.length + '구간</span>' +
+      '</div>' +
+      '<div class="info-list">' + list.map(flightRow).join('') + '</div>' +
+      '<p class="info-foot">2/17 멜버른 → 시드니는 버진 오스트레일리아 예약 사이트에서 조회할 수 있어요</p>' +
+    '</section>';
+  }
+
+  function stayRow(h) {
+    return '<article class="stay">' +
+      '<div class="stay-top">' +
+        '<span class="stay-date">' + esc(h.from) + ' ~ ' + esc(h.to) + ' <b>' + esc(h.nights) + '</b>' +
+          (h.city ? ' · ' + esc(h.city) : '') + '</span>' +
+        '<span class="stay-badge">' + esc(h.status || '확정됨') + '</span>' +
+      '</div>' +
+      '<h4 class="stay-name">' + esc(h.name) + '</h4>' +
+      '<p class="stay-addr">📍 ' + esc(h.address || '주소 미입력') +
+        (h.mapUrl ? ' <a class="map-link" href="' + esc(h.mapUrl) + '" target="_blank" rel="noopener">지도 ↗</a>' : '') +
+      '</p>' +
+      ((h.facts && h.facts.length)
+        ? '<ul class="info-facts">' + h.facts.map(function (x) {
+            return '<li><span class="if-k">' + esc(x.k) + '</span><span class="if-v">' + esc(x.v) + '</span></li>';
+          }).join('') + '</ul>'
+        : '') +
+      '<div class="stay-foot">' +
+        (h.price
+          ? '<span class="stay-price"><b>1인 약 ' + wonSym(h.price / PARTY) + '</b>' +
+              '<small>총 ' + wonSym(h.price) + '</small></span>'
+          : '') +
+      '</div>' +
+    '</article>';
+  }
+
+  function staysCard() {
+    var au = window.SOAustralia || {};
+    var list = Array.isArray(au.stays) ? au.stays : [];
+    if (!list.length) return '';
+    var nights = list.reduce(function (n, h) { return n + (parseInt(String(h.nights), 10) || 0); }, 0);
+    var total = list.reduce(function (n, h) { return n + (Number(h.price) || 0); }, 0);
+    return '<section class="card info-card stay-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">🏨 STAYS · 숙소</span>' +
+        '<span class="card-hint">' + list.length + '곳 · ' + nights + '박</span>' +
+      '</div>' +
+      '<div class="info-list">' + list.map(stayRow).join('') + '</div>' +
+      (total
+        ? '<p class="info-total">숙소 ' + list.length + '곳 <b>1인 약 ' + wonSym(total / PARTY) + '</b>' +
+            '<small>총 ' + wonSym(total) + ' · ' + PARTY + '인 기준</small></p>'
+        : '') +
+    '</section>';
+  }
+
+  function concertRow(c) {
+    return '<article class="concert">' +
+      '<div class="cc-top">' +
+        '<span class="cc-date">' + esc(c.dates) + '</span>' +
+        '<span class="cc-city">' + esc(c.city) + (c.day ? ' ' + esc(c.day) : '') + '</span>' +
+      '</div>' +
+      '<h4 class="cc-venue">' + esc(c.venue) + '</h4>' +
+      '<p class="cc-addr">📍 ' + esc(c.address || '주소 미입력') +
+        (c.mapUrl ? ' <a class="map-link" href="' + esc(c.mapUrl) + '" target="_blank" rel="noopener">지도 ↗</a>' : '') +
+      '</p>' +
+      ((c.package || c.booking)
+        ? '<p class="cc-booking">' + esc([c.package, c.booking].filter(Boolean).join(' · ')) + '</p>'
+        : '') +
+      ((c.facts && c.facts.length)
+        ? '<ul class="info-facts">' + c.facts.map(function (x) {
+            return '<li><span class="if-k">' + esc(x.k) + '</span><span class="if-v">' + esc(x.v) + '</span></li>';
+          }).join('') + '</ul>'
+        : '') +
+      (c.amount ? '<p class="cc-amount">' + esc(c.amount) + '</p>' : '') +
+      (c.pending ? '<p class="cc-pending">' + esc(c.pending) + '</p>' : '') +
+    '</article>';
+  }
+
+  function concertsCard() {
+    var au = window.SOAustralia || {};
+    var list = Array.isArray(au.concerts) ? au.concerts : [];
+    if (!list.length) return '';
+    var cities = list.map(function (c) { return c.city; }).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(' · ');
+    var count = list.reduce(function (n, c) {
+      return n + String(c.dates || '').split('·').filter(function (s) { return s.trim(); }).length;
+    }, 0);
+    return '<section class="card info-card concert-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">💜 CONCERTS · 콘서트</span>' +
+        '<span class="card-hint">' + count + '회 · ' + esc(cities) + '</span>' +
+      '</div>' +
+      '<div class="info-list">' + list.map(concertRow).join('') + '</div>' +
+    '</section>';
+  }
+
   /* ---------- 호주·메모 화면 ---------- */
   function auView() {
     var au = window.SOAustralia;
@@ -735,6 +889,10 @@
           '</ul>' +
         '</section>' +
 
+        flightsCard() +
+        staysCard() +
+        concertsCard() +
+
         '<section class="card">' +
           '<div class="card-head">' +
             '<span class="card-title">MEMO · 자유 메모장</span>' +
@@ -747,7 +905,7 @@
                   '<button type="button" class="del" data-act="del-memo" data-id="' + m.id + '" aria-label="삭제">✕</button></div>' +
                 '<p class="memo-body">' + esc(m.body).replace(/\n/g, '<br>') + '</p>' +
               '</article>';
-            }).join('') : '<p class="empty-line">메모가 없어요. 아래에서 첫 메모를 남겨 보세요.</p>') +
+            }).join('') : '<p class="empty-line">항공권 · 숙소 · 콘서트는 위 카드에서 보고, 여기에는 자유롭게 메모를 남겨 보세요.</p>') +
           '</div>' +
           '<form class="addform memo-form" data-form="memo">' +
             '<input type="text" name="title" placeholder="메모 제목" maxlength="40" required>' +

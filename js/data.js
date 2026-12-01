@@ -62,9 +62,10 @@ window.SOSeed = {
     { id: 'a9', text: '상비약 · 충전기 챙기기', done: false }
   ],
 
-  memos: [
-    { id: 'm1', title: '호주 여행 메모', body: '확정된 항공권 · 숙소 · 콘서트 정보\n2/10 08:00 인천 출국 → 20:30 멜버른 도착\n숙소 2/10~11 홀리데이 인 멜버른 에어포트\n숙소 2/11~17 Stylish Apt in West Side Place (발코니 · 수영장)\nBTS 콘서트 2/12 · 2/13 멜버른 (2/12 AFPR-13308)\n2/17 14:00 멜버른 → 15:25 시드니 (버진 VA 849 · PNR URZHAL · 좌석 21A/B/C · 위탁 23kg)\n숙소 2/17~22 2BR Apt in Strathfield Sleeps 6\nBTS 콘서트 2/20 · 2/21 시드니\n2/22 21:55 시드니 출발 → 2/23 06:35 입국', createdAt: '2026-11-30T09:00:00' }
-  ],
+  /* ✈️🏨 2026-12-01: 항공권 · 숙소 · 콘서트 정보는 `호주·메모` 탭의 전용 카드로 옮겼습니다.
+     자유 메모장은 사용자가 직접 남기는 메모만 두려고 기본 메모를 비워 둡니다.
+     (시스템이 넣어 두었던 `호주 여행 메모`(m1)는 store.js 마이그레이션으로 한 번만 정리합니다) */
+  memos: [],
 
   /* 📖 KBS 한국어능력시험 공부 (2026-12-01 추가)
      교재: 에듀윌 2027 KBS 한국어능력시험 한권끝장.
@@ -191,7 +192,7 @@ window.SOCamps = {
   ]
 };
 
-/* 호주 여행 확정 타임라인 (표시 전용) */
+/* 호주 여행 확정 타임라인 · 항공권 · 숙소 · 콘서트 (표시 전용) */
 window.SOAustralia = {
   departDate: '2027-02-10',
   returnDate: '2027-02-23',
@@ -207,5 +208,109 @@ window.SOAustralia = {
     { date: '2/21 (일)', time: '', title: 'BTS 콘서트 · 시드니 (2일차)', detail: '시드니 공연' },
     { date: '2/22 (월)', time: '21:55', title: '시드니 출발', detail: '인천으로' },
     { date: '2/23 (화)', time: '06:35', title: '인천공항 입국', detail: '여행 마무리' }
+  ],
+
+  /* ✈️ 항공권 정보 — 확정된 비행편 3구간 (표시 전용)
+     공항·터미널은 Google Maps 조회 결과 기준입니다.
+     2/10 · 2/22 장거리 항공편은 항공사·편명을 아직 받지 못해 '항공편명 미등록'으로 표시합니다. */
+  flights: [
+    {
+      id: 'f1', date: '2/10 (수)', tag: '출국',
+      dep: '08:00', arr: '20:30',
+      from: { city: '인천', airport: '인천국제공항', code: 'ICN', terminal: '' },
+      to: { city: '멜버른', airport: '멜버른 공항 (툴라마린)', code: 'MEL', terminal: 'T2 국제선' },
+      note: '항공편명 미등록',
+      pending: '1인 금액 업데이트 예정'
+    },
+    {
+      id: 'f2', date: '2/17 (수)', tag: '멜버른 → 시드니',
+      dep: '14:00', arr: '15:25',
+      from: { city: '멜버른', airport: '멜버른 공항 (툴라마린)', code: 'MEL', terminal: 'T3 버진 국내선' },
+      to: { city: '시드니', airport: '시드니 킹스포드 스미스 공항', code: 'SYD', terminal: 'T2 국내선' },
+      airline: '버진 오스트레일리아', flight: 'VA 849',
+      pnr: 'URZHAL', seats: '21A/B/C', bags: '위탁 23kg',
+      price: 'A$129.00', priceNote: '1인 기준 · 3인 총 A$387.00 결제 · 약 11.4만 원 · Mastercard 2604',
+      linkLabel: '예약 조회',
+      url: 'https://book.virginaustralia.com/dx/VADX/#/myb?lastName=KIM&pnr=URZHAL'
+    },
+    {
+      id: 'f3', date: '2/22 (월)', tag: '귀국',
+      dep: '21:55', arr: '06:35', arrDate: '2/23 (화)',
+      from: { city: '시드니', airport: '시드니 킹스포드 스미스 공항', code: 'SYD', terminal: 'T1 국제선' },
+      to: { city: '인천', airport: '인천국제공항', code: 'ICN', terminal: '' },
+      note: '항공편명 미등록',
+      pending: '1인 금액 업데이트 예정'
+    }
+  ],
+
+  /* 🏨 숙소 정보 — 확정된 숙소 3곳 (표시 전용)
+     주소·거리·시간은 Google Maps places·directions 조회 결과(2026-12-01) 그대로입니다. */
+  stays: [
+    {
+      id: 'h1', from: '2/10', to: '2/11', nights: '1박', city: '멜버른',
+      name: '홀리데이 인 멜버른 에어포트', status: '확정됨', price: 257657,
+      address: '10/14 Centre Rd, Melbourne Airport VIC 3045',
+      mapUrl: 'https://maps.google.com/?cid=13499816127134340737',
+      facts: [
+        { k: '도보', v: '멜버른 공항 T2까지 10분 · 0.6km' }
+      ]
+    },
+    {
+      id: 'h2', from: '2/11', to: '2/17', nights: '6박', city: '멜버른',
+      name: 'Stylish Apt in West Side Place with Balcony and Pool', status: '확정됨', price: 1652275,
+      address: '250 Spencer St, Melbourne VIC 3000',
+      mapUrl: 'https://maps.google.com/?cid=6188969532335608306',
+      facts: [
+        { k: '차', v: '멜버른 공항까지 22분 · 21.9km (유료도로)' },
+        { k: '스카이버스', v: '멜버른 공항까지 39분 · 23.5km (T3 → 서던크로스)' },
+        { k: '도보', v: '마블 스타디움까지 8분 · 0.6km' }
+      ]
+    },
+    {
+      id: 'h3', from: '2/17', to: '2/22', nights: '5박', city: '시드니',
+      name: '2BR Apt in Strathfield Sleeps 6', status: '확정됨', price: 1505044,
+      address: '상세 주소 미입력 · 스트래스필드(Strathfield NSW 2135) 기준',
+      mapUrl: '',
+      facts: [
+        { k: '전철', v: '시드니 공항 T2에서 32분 · 18.8km (T8 → T1)' },
+        { k: '차', v: '시드니 공항 T1까지 17분 · 15.5km (유료도로)' },
+        { k: '버스', v: '아코르 스타디움까지 22분 · 5.6km (526번 · 차 13분)' }
+      ]
+    }
+  ],
+
+  /* 💜 콘서트 정보 — BTS 멜버른 2회 · 시드니 2회 (표시 전용)
+     공연장 주소는 Google Maps 조회 결과, 패키지·구역·복장은 예약 확인 내용 기준입니다. */
+  concerts: [
+    {
+      id: 'c1', dates: '2/12 (금)', city: '멜버른', day: '1일차',
+      venue: '마블 스타디움', address: '740 Bourke St, Docklands VIC 3008',
+      mapUrl: 'https://maps.google.com/?cid=1082084875369110000',
+      package: '메달리온 클럽 패키지', booking: 'AFPR-13308 · AFL Event Office',
+      facts: [
+        { k: '구역', v: '예상 Level 2 서쪽 하버 · Gate 8·9 입장' },
+        { k: '복장', v: '스마트 캐주얼' },
+        { k: '티켓', v: '2월 둘째 주 메일 발송 예정' }
+      ],
+      amount: '1인 금액 업데이트 예정'
+    },
+    {
+      id: 'c2', dates: '2/13 (토)', city: '멜버른', day: '2일차',
+      venue: '마블 스타디움', address: '740 Bourke St, Docklands VIC 3008',
+      mapUrl: 'https://maps.google.com/?cid=1082084875369110000',
+      package: '', booking: '', facts: [], pending: '좌석 · 1인 금액 업데이트 예정'
+    },
+    {
+      id: 'c3', dates: '2/20 (토)', city: '시드니', day: '1일차',
+      venue: '아코르 스타디움', address: 'Edwin Flack Ave, Sydney Olympic Park NSW 2127',
+      mapUrl: 'https://maps.google.com/?cid=964232627734048118',
+      package: '', booking: '', facts: [], pending: '좌석 · 1인 금액 업데이트 예정'
+    },
+    {
+      id: 'c4', dates: '2/21 (일)', city: '시드니', day: '2일차',
+      venue: '아코르 스타디움', address: 'Edwin Flack Ave, Sydney Olympic Park NSW 2127',
+      mapUrl: 'https://maps.google.com/?cid=964232627734048118',
+      package: '', booking: '', facts: [], pending: '좌석 · 1인 금액 업데이트 예정'
+    }
   ]
 };

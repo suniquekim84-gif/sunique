@@ -253,6 +253,28 @@
     memo.body = body.split(AU_CONCERT_OLD_LINE).join(AU_CONCERT_NEW_LINE);
   }
 
+  /* 2026-12-01: 호주·메모 탭의 항공권 · 숙소 · 콘서트를 전용 카드(FLIGHTS · STAYS · CONCERTS)로 나눠
+     보여 주면서, 시스템이 채워 두었던 '호주 여행 메모'(m1)의 장문은 자유 메모장에서 뺐습니다.
+     m1 내용이 시스템 기본 문구 그대로(머리글 + 9줄, 순서까지 같음)일 때만 한 번 지우고,
+     사용자가 직접 고친 · 덧붙인 메모는 그대로 둡니다. */
+  var AU_TRIP_DEFAULT_LINES = [AU_TRIP_MEMO_HEADER].concat(AU_TRIP_MEMO_LINES);
+
+  function isDefaultTripMemo(body) {
+    var lines = String(body || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+    if (lines.length !== AU_TRIP_DEFAULT_LINES.length) return false;
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i] !== AU_TRIP_DEFAULT_LINES[i]) return false;
+    }
+    return true;
+  }
+
+  function dropDefaultTripMemo(saved) {
+    if (!Array.isArray(saved.memos)) return;
+    saved.memos = saved.memos.filter(function (m) {
+      return !(m && m.id === 'm1' && isDefaultTripMemo(m.body));
+    });
+  }
+
   var MIGRATIONS = [
     { id: 'drop-mail-reminders-2026-11-30', run: dropMailReminders },
     { id: 'sister-birthday-to-memorial-2026-11-30', run: sisterBirthdayToMemorial },
@@ -261,7 +283,8 @@
     { id: 'add-au-flight-todo-2026-12-01', run: addAuFlightTodo },
     { id: 'au-flight-booked-urhzal-2026-12-01', run: markAuFlightBooked },
     { id: 'au-concerts-hotels-2026-12-01', run: mergeTripMemo },
-    { id: 'au-afpr-13308-2026-12-01', run: addAuConcertBookingNo }
+    { id: 'au-afpr-13308-2026-12-01', run: addAuConcertBookingNo },
+    { id: 'au-memo-to-cards-2026-12-01', run: dropDefaultTripMemo }
   ];
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
