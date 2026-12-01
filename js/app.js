@@ -741,7 +741,10 @@
           '<span class="fl-name">' + esc(f.from.city) + '</span>' +
           '<span class="fl-code">' + esc(f.from.code) + '</span>' +
         '</div>' +
-        '<div class="fl-mid"><span class="fl-line"></span><span class="fl-ico">✈</span><span class="fl-line"></span></div>' +
+        '<div class="fl-mid">' +
+          '<span class="fl-track"><span class="fl-line"></span><span class="fl-ico">✈</span><span class="fl-line"></span></span>' +
+          (f.duration ? '<span class="fl-dur">' + esc(f.duration) + '</span>' : '') +
+        '</div>' +
         '<div class="fl-port is-arr">' +
           '<b class="fl-time">' + esc(f.arr) + '</b>' +
           '<span class="fl-name">' + esc(f.to.city) + '</span>' +

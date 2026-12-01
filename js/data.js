@@ -197,20 +197,22 @@ window.SOAustralia = {
   departDate: '2027-02-10',
   returnDate: '2027-02-23',
   timeline: [
-    { date: '2/10 (수)', time: '08:00', title: '인천공항 출국', detail: '멜버른까지 이동' },
-    { date: '2/10 (수)', time: '20:30', title: '멜버른 도착', detail: '홀리데이 인 멜버른 에어포트 체크인' },
-    { date: '2/11 (목)', time: '', title: '멜버른 시내 숙소 이동', detail: 'Stylish Apt in West Side Place (2/11~17)' },
-    { date: '2/12 (금)', time: '', title: 'BTS 콘서트 · 멜버른 (1일차)', detail: '멜버른 공연' },
-    { date: '2/13 (토)', time: '17:00', title: 'BTS 콘서트 · 멜버른 (2일차)', detail: 'SEC A11 ROW D SEAT 2 · Soundcheck VIP' },
-    { date: '2/17 (수)', time: '14:00', title: '시드니로 이동 (VA 849)', detail: '14:00 MEL → 15:25 SYD · PNR URZHAL · 숙소: Strathfield 2BR Apt (2/17~22)' },
+    { date: '2/10 (수)', time: '08:00', title: '인천공항 출국', detail: '멜버른까지 이동 · 10시간 30분' },
+    { date: '2/10 (수)', time: '20:30', title: '멜버른 도착', detail: '홀리데이 인 멜버른 에어포트 체크인 (2/10~11 · 1박)' },
+    { date: '2/11 (목)', time: '', title: '멜버른 시내 숙소 이동', detail: 'Stylish Apt in West Side Place (2/11~17 · 6박)' },
+    { date: '2/12 (금)', time: '', title: 'BTS 콘서트 · 멜버른 (1일차)', detail: '마블 스타디움 · 메달리온 클럽 패키지 (AFPR-13308)' },
+    { date: '2/13 (토)', time: '17:00', title: 'BTS 콘서트 · 멜버른 (2일차)', detail: '마블 스타디움 · SEC A11 ROW D SEAT 2 · Soundcheck VIP' },
+    { date: '2/17 (수)', time: '14:00', title: '시드니로 이동 (VA 849)', detail: '14:00 MEL → 15:25 SYD · 1시간 25분 · PNR URZHAL · 숙소: Strathfield 2BR Apt (2/17~22 · 5박)' },
     { date: '2/18 (목)', time: '', title: '제이홉 생일', detail: '축하 메시지' },
     { date: '2/20 (토)', time: '17:00', title: 'BTS 콘서트 · 시드니 (1일차)', detail: '아코르 스타디움 · SEC B19 ROW A 3-5 (3인 연석) · Soundcheck VIP' },
     { date: '2/21 (일)', time: '17:00', title: 'BTS 콘서트 · 시드니 (2일차)', detail: '아코르 스타디움 · SEC S134-1 ROW 14 1-3 (3인 연석) · 일반석' },
-    { date: '2/22 (월)', time: '21:55', title: '시드니 출발', detail: '인천으로' },
+    { date: '2/22 (월)', time: '21:55', title: '시드니 출발', detail: '인천으로 · 10시간 40분' },
     { date: '2/23 (화)', time: '06:35', title: '인천공항 입국', detail: '여행 마무리' }
   ],
 
   /* ✈️ 항공권 정보 — 확정된 비행편 3구간 (표시 전용)
+     `duration`은 비행시간(2026-12-01 추가): 2/10 10시간 30분 · 2/17 1시간 25분 · 2/22 10시간 40분.
+     타임라인 부제의 비행시간과 항상 같은 값을 씁니다.
      공항·터미널은 Google Maps 조회 결과 기준이고, 2/10 · 2/22 대한항공 왕복은
      NOL(인터파크) 예약상세 스크린샷(2026-12-01) 기준입니다.
      왕복 1인 결제 총액(₩1,195,885)은 출국편에만 적고, 귀국편은 '왕복 합산 결제'로 표시합니다.
@@ -222,7 +224,7 @@ window.SOAustralia = {
   flights: [
     {
       id: 'f1', date: '2/10 (수)', tag: '출국',
-      dep: '08:00', arr: '20:30',
+      dep: '08:00', arr: '20:30', duration: '10시간 30분',
       from: { city: '인천', airport: '인천국제공항', code: 'ICN', terminal: 'T2 (제2여객터미널)' },
       to: { city: '멜버른', airport: '멜버른 공항 (툴라마린)', code: 'MEL', terminal: 'T2 국제선' },
       airline: '대한항공', flight: 'KE 0409', aircraft: 'B787-9',
@@ -233,7 +235,7 @@ window.SOAustralia = {
     },
     {
       id: 'f2', date: '2/17 (수)', tag: '멜버른 → 시드니',
-      dep: '14:00', arr: '15:25',
+      dep: '14:00', arr: '15:25', duration: '1시간 25분',
       from: { city: '멜버른', airport: '멜버른 공항 (툴라마린)', code: 'MEL', terminal: 'T3 버진 국내선' },
       to: { city: '시드니', airport: '시드니 킹스포드 스미스 공항', code: 'SYD', terminal: 'T2 국내선' },
       airline: '버진 오스트레일리아', flight: 'VA 849',
@@ -244,7 +246,7 @@ window.SOAustralia = {
     },
     {
       id: 'f3', date: '2/22 (월)', tag: '귀국',
-      dep: '21:55', arr: '06:35', arrDate: '2/23 (화)',
+      dep: '21:55', arr: '06:35', arrDate: '2/23 (화)', duration: '10시간 40분',
       from: { city: '시드니', airport: '시드니 킹스포드 스미스 공항', code: 'SYD', terminal: 'T1 국제선' },
       to: { city: '인천', airport: '인천국제공항', code: 'ICN', terminal: 'T2 (제2여객터미널)' },
       airline: '대한항공', flight: 'KE 0402',
