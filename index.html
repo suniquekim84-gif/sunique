@@ -43,6 +43,17 @@
   </div>
 </div>
 
+<div class="seat-viewer" id="seat-viewer" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="좌석표 크게 보기">
+  <div class="sv-bar">
+    <span class="sv-label" id="sv-label">좌석표</span>
+    <button type="button" class="sv-close" data-act="close-seat" aria-label="좌석표 닫기">✕</button>
+  </div>
+  <div class="sv-body" id="sv-body">
+    <img class="sv-img" id="sv-img" data-act="seat-zoom" alt="좌석표">
+  </div>
+  <p class="sv-hint">사진을 누르면 확대 · 바깥을 누르면 닫기</p>
+</div>
+
 <div class="app" id="app">
   <header class="topbar">
     <div class="brand">

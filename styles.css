@@ -1106,6 +1106,73 @@ a { color: inherit; }
 .cc-note { margin: 4px 0 0; font-size: 10.5px; font-weight: 800; line-height: 1.45; color: #8A76B5; overflow-wrap: anywhere; }
 .cc-pending { margin: 9px 0 0; font-size: 10.5px; font-weight: 800; color: #9C8CBE; }
 
+/* 🗺️ 좌석표 — 콘서트 카드 안의 썸네일 2장 (탭하면 크게 보기) */
+.seat-block { margin-top: 12px; padding-top: 11px; border-top: 1px dashed #EBDCF8; }
+.seat-head {
+  margin: 0 2px 9px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px;
+  font-size: 11.5px; font-weight: 800; color: #6A4A9A;
+}
+.seat-head span { font-size: 10px; font-weight: 700; color: #A2947F; }
+.seat-grid { display: grid; grid-template-columns: 1fr; gap: 9px; }
+@media (min-width: 640px) { .seat-grid { grid-template-columns: 1fr 1fr; } }
+.seat-thumb {
+  display: block; width: 100%; padding: 0;
+  border: 1px solid #EADFF7; border-radius: 16px;
+  background: #fff; overflow: hidden;
+  text-align: left; font: inherit; color: inherit; cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+.seat-thumb:active { transform: scale(0.99); border-color: #D9C6F2; }
+.seat-frame { display: block; background: #FBF8FF; }
+.seat-frame img { display: block; width: 100%; height: auto; }
+.seat-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; padding: 8px 10px 9px; }
+.seat-city { font-size: 11.5px; font-weight: 800; color: #3A2F52; word-break: keep-all; }
+.seat-dates { font-size: 10px; font-weight: 800; color: #8A76B5; white-space: nowrap; }
+.seat-zoom {
+  margin-left: auto; font-size: 10px; font-weight: 800; color: #6A4A9A;
+  background: #F1E9FB; border-radius: 999px; padding: 3px 8px; white-space: nowrap;
+}
+
+/* 좌석표 크게 보기 (라이트박스) */
+html.is-seat-open, html.is-seat-open body { overflow: hidden; }
+.seat-viewer {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column;
+  transform: translateZ(0);
+  padding-top: env(safe-area-inset-top, 0px);
+  background: #17121F;
+}
+.seat-viewer[hidden] { display: none; }
+.sv-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
+.sv-label {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 12.5px; font-weight: 800; color: #F3ECFF;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sv-close {
+  flex: 0 0 auto; width: 34px; height: 34px; padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12); color: #fff;
+  font-size: 15px; font-weight: 800; line-height: 1;
+}
+.sv-close:active { background: rgba(255, 255, 255, 0.24); }
+.sv-body {
+  flex: 1 1 auto; min-height: 0;
+  overflow: auto; -webkit-overflow-scrolling: touch;
+  padding: 0 8px;
+  display: flex; align-items: flex-start; justify-content: center;
+}
+.sv-img {
+  display: block; width: 100%; max-width: 900px; height: auto;
+  border-radius: 10px; background: #fff; cursor: zoom-in;
+}
+.seat-viewer.is-zoom .sv-body { display: block; }
+.seat-viewer.is-zoom .sv-img { width: 210%; max-width: none; border-radius: 0; cursor: zoom-out; }
+.sv-hint {
+  flex: 0 0 auto; margin: 0; padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
+  text-align: center; font-size: 10.5px; font-weight: 700; color: rgba(243, 236, 255, 0.7);
+}
+
 /* 비용 · 정산 */
 .budget-card { background: linear-gradient(160deg, #FFFCF5 0%, #FAF2E2 100%); border-color: #EFE1C7; }
 .bg-sec {
