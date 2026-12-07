@@ -916,10 +916,25 @@
     '</article>';
   }
 
+  function seatThumb(s) {
+    var label = s.city + ' 좌석표';
+    return '<button type="button" class="seat-thumb" data-act="open-seat"' +
+      ' data-src="' + esc(s.file) + '" data-label="' + esc(label) + '"' +
+      ' aria-label="' + esc(label) + ' 크게 보기">' +
+      '<span class="seat-frame"><img src="' + esc(s.file) + '" alt="' + esc(label) + '" loading="lazy" decoding="async"></span>' +
+      '<span class="seat-meta">' +
+        '<b class="seat-city">' + esc(s.city) + '</b>' +
+        (s.dates ? '<small class="seat-dates">' + esc(s.dates) + '</small>' : '') +
+        '<span class="seat-zoom">🔍 크게 보기</span>' +
+      '</span>' +
+    '</button>';
+  }
+
   function concertsCard() {
     var au = window.SOAustralia || {};
     var list = Array.isArray(au.concerts) ? au.concerts : [];
     if (!list.length) return '';
+    var seats = Array.isArray(au.concertSeats) ? au.concertSeats : [];
     var cities = list.map(function (c) { return c.city; }).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(' · ');
     var count = list.reduce(function (n, c) {
       return n + String(c.dates || '').split('·').filter(function (s) { return s.trim(); }).length;
@@ -930,7 +945,52 @@
         '<span class="card-hint">' + count + '회 · ' + esc(cities) + '</span>' +
       '</div>' +
       '<div class="info-list">' + list.map(concertRow).join('') + '</div>' +
+      (seats.length
+        ? '<div class="seat-block">' +
+            '<p class="seat-head">🗺️ 좌석표 보기<span>탭하면 크게 볼 수 있어요</span></p>' +
+            '<div class="seat-grid">' + seats.map(seatThumb).join('') + '</div>' +
+          '</div>'
+        : '') +
     '</section>';
+  }
+
+  /* ---------- 🗺️ 좌석표 크게 보기 (라이트박스) ---------- */
+  function openSeat(src, label) {
+    var v = el('seat-viewer');
+    var img = el('sv-img');
+    if (!v || !img || !src) return;
+    img.src = src;
+    img.alt = (label || '좌석표') + ' 이미지';
+    el('sv-label').textContent = label || '좌석표';
+    v.hidden = false;
+    v.setAttribute('aria-hidden', 'false');
+    v.classList.remove('is-zoom');
+    var body = el('sv-body');
+    if (body) { body.scrollTop = 0; body.scrollLeft = 0; }
+    document.documentElement.classList.add('is-seat-open');
+  }
+
+  function toggleSeatZoom() {
+    var v = el('seat-viewer');
+    var body = el('sv-body');
+    if (!v) return;
+    v.classList.toggle('is-zoom');
+    if (body) {
+      var zoomed = v.classList.contains('is-zoom');
+      body.scrollTop = zoomed ? Math.round(body.scrollHeight * 0.16) : 0;
+      body.scrollLeft = zoomed ? Math.round((body.scrollWidth - body.clientWidth) / 2) : 0;
+    }
+  }
+
+  function closeSeat() {
+    var v = el('seat-viewer');
+    var img = el('sv-img');
+    if (!v) return;
+    v.hidden = true;
+    v.setAttribute('aria-hidden', 'true');
+    v.classList.remove('is-zoom');
+    if (img) img.removeAttribute('src');
+    document.documentElement.classList.remove('is-seat-open');
   }
 
   /* ---------- 💰 비용 · 정산 카드 (호주·메모 · 표시 전용) ---------- */
@@ -1443,6 +1503,9 @@
       if (act === 'sched-range') { schedRange = t.getAttribute('data-r') === 'all' ? 'all' : 'month'; render(); return; }
       if (act === 'lock') { if (window.SOLock) window.SOLock.lock(); return; }
       if (act === 'copy-transit') { copyTransitMessage(t); return; }
+      if (act === 'open-seat') { openSeat(t.getAttribute('data-src'), t.getAttribute('data-label')); return; }
+      if (act === 'close-seat') { closeSeat(); return; }
+      if (act === 'seat-zoom') { toggleSeatZoom(); return; }
 
       var s;
       switch (act) {
@@ -1634,6 +1697,17 @@
       var d = form.querySelector('input[name="date"], input[name="due"]');
       if (d) d.value = todayStr();
     }
+  });
+
+  /* 좌석표 라이트박스 — 바깥을 누르거나 esc 로 닫습니다. */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeSeat();
+  });
+  document.addEventListener('click', function (e) {
+    var v = el('seat-viewer');
+    if (!v || v.hidden) return;
+    if (e.target.closest('.sv-img') || e.target.closest('[data-act]')) return;
+    closeSeat();
   });
 
   document.addEventListener('DOMContentLoaded', render);
