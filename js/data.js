@@ -370,6 +370,7 @@ window.SOAustralia = {
       facts: [
         { k: '공연', v: "5:00 PM · BTS WORLD TOUR 'ARIRANG' IN MELBOURNE" },
         { k: '좌석', v: 'SEC A11 · ROW D · SEAT 2' },
+        { k: '은영 언니', v: '일반석 B8 · ROW G · SEATS 11-13 (2장 · 양도 예정)' },
         { k: '입장', v: '모바일 티켓 · 바코드는 공연 전 생성' }
       ],
       amount: 'A$662 · 약 ₩761,340 (1인)',
@@ -396,6 +397,23 @@ window.SOAustralia = {
         { k: '좌석', v: 'SEC S134-1 · ROW 14 · SEATS 1-3 (3인 연석)' }
       ],
       amount: '1인 금액 업데이트 예정'
+    }
+  ],
+
+  /* 🗺️ 좌석표 — 예매처 좌석 배치도에 내 좌석을 표시한 이미지 (표시 전용)
+     2026-12-07 제작한 이미지를 assets/에 넣었습니다. */
+  concertSeats: [
+    {
+      id: 'seat-mel',
+      city: '멜버른 마블 스타디움',
+      dates: '2/12 금 · 2/13 토',
+      file: 'assets/bts-marvel-seats.png'
+    },
+    {
+      id: 'seat-syd',
+      city: '시드니 아코르 스타디움',
+      dates: '2/20 토 · 2/21 일',
+      file: 'assets/bts-accor-seats.png'
     }
   ],
 
