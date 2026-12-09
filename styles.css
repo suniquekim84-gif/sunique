@@ -654,6 +654,62 @@ a { color: inherit; }
 .camp-wait-list { flex: 1; min-width: 0; font-size: 11.5px; font-weight: 700; color: #8C8171; line-height: 1.6; }
 .camp-foot { margin: 12px 4px 2px; font-size: 11.5px; font-weight: 700; color: #B3A794; text-align: center; }
 
+/* 🍽️ 동탄 쓰레드 저장 맛집 */
+.eat-card { margin-top: 16px; }
+.eat-sub { margin: -4px 6px 12px; font-size: 12px; font-weight: 700; color: #A2947F; line-height: 1.5; }
+.eat-grid { display: grid; gap: 14px; }
+.eat-group { display: grid; gap: 8px; align-content: start; }
+.eat-group-head { display: flex; align-items: baseline; gap: 8px; padding: 0 4px; }
+.eat-group-name { font-size: 14px; font-weight: 800; color: #332B22; letter-spacing: -0.02em; }
+.eat-group-tag { font-size: 11.5px; font-weight: 700; color: #A2947F; }
+.eat {
+  padding: 12px;
+  border-radius: 16px;
+  background: #FDFAF2;
+  border: 1px solid #F2E8D6;
+}
+.eat-top { display: flex; align-items: flex-start; gap: 8px; }
+.eat-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #332B22;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  text-decoration: underline;
+  text-decoration-color: #E4D5B7;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.eat-name:active { color: #8A6A2E; }
+.eat-out { font-size: 11px; color: #B49659; font-weight: 800; }
+.eat-badge {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 3px 8px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.eat-badge.b-open { background: #E2F3E7; color: #2F6B44; }
+.eat-badge.b-soon { background: #FDEBC8; color: #8A5B12; }
+.eat-badge.b-wait { background: #ECEAE4; color: #7A7264; }
+.eat-line { margin: 6px 0 0; font-size: 12px; font-weight: 700; color: #6E6252; line-height: 1.5; overflow-wrap: anywhere; }
+.eat-k {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #A2947F;
+  letter-spacing: 0.06em;
+}
+.eat-addr { font-size: 11.5px; font-weight: 700; color: #94897B; }
+.eat-note { margin: 5px 0 0; font-size: 11.5px; font-weight: 700; color: #A1907A; line-height: 1.5; }
+.eat-tel { color: #8A6A2E; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+.eat-foot { margin: 12px 4px 2px; font-size: 11.5px; font-weight: 700; color: #B3A794; text-align: center; }
+
 /* ---------- 디지털 ---------- */
 .dig-card { background: linear-gradient(165deg, #FCFDFF 0%, #F2F7FD 62%, #E7F0FB 100%); border-color: #DCE7F4; }
 .dig-hero { display: flex; align-items: center; gap: 12px; padding: 4px 4px 12px; }
@@ -1307,6 +1363,7 @@ html.is-locked .app { display: none; }
   .hero .grid2 { margin-top: auto; }
   .grid2 { gap: 10px; }
   .camp-grid { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .eat-grid { grid-template-columns: 1fr 1fr; gap: 18px; }
   .part-btn { padding: 13px 14px; font-size: 14.5px; }
   .split { grid-template-columns: 1.18fr 0.82fr; align-items: start; gap: 18px; }
   .dig-top { grid-template-columns: 1.12fr 0.88fr; align-items: start; gap: 18px; }
