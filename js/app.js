@@ -619,6 +619,59 @@
     '</section>';
   }
 
+  /* ---------- 🍽️ 동탄 쓰레드 저장 맛집 카드 (집·생활 · 표시 전용) ---------- */
+  function eatItem(it) {
+    return '<article class="eat">' +
+      '<div class="eat-top">' +
+        '<a class="eat-name" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' + esc(it.name) +
+          ' <span class="eat-out">↗</span></a>' +
+        (it.badge ? '<span class="eat-badge b-' + esc(it.tone || 'wait') + '">' + esc(it.badge) + '</span>' : '') +
+      '</div>' +
+      '<p class="eat-line"><span class="eat-k">영업</span>' + esc(it.hours) + '</p>' +
+      '<p class="eat-line"><span class="eat-k">메뉴</span>' + esc(it.menu) + '</p>' +
+      '<p class="eat-line eat-addr"><span class="eat-k">주소</span>' + esc(it.addr) +
+        ' <a class="map-link" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">지도 ↗</a></p>' +
+      ((it.note || it.phone)
+        ? '<p class="eat-note">' +
+            (it.note ? esc(it.note) : '') +
+            (it.note && it.phone ? ' · ' : '') +
+            (it.phone
+              ? (it.phoneHref ? '<a class="eat-tel" href="' + esc(it.phoneHref) + '">' + esc(it.phone) + '</a>' : esc(it.phone))
+              : '') +
+          '</p>'
+        : '') +
+    '</article>';
+  }
+
+  function eatsCard() {
+    var eats = window.SOEats;
+    if (!eats || !Array.isArray(eats.groups)) return '';
+
+    var total = 0;
+    eats.groups.forEach(function (g) { total += (g.items || []).length; });
+    if (!total) return '';
+
+    return '<section class="card eat-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">🍽️ 동탄 쓰레드 저장 맛집</span>' +
+        '<span class="card-hint">' + total + '곳' + (eats.checkedAt ? ' · ' + esc(md(eats.checkedAt)) + ' 기준' : '') + '</span>' +
+      '</div>' +
+      '<p class="eat-sub">스레드에서 모은 동탄 맛집 · 이름이나 지도 링크를 누르면 지도로 열려요</p>' +
+      '<div class="eat-grid">' +
+        eats.groups.map(function (g) {
+          return '<div class="eat-group">' +
+            '<div class="eat-group-head">' +
+              '<span class="eat-group-name">' + esc(g.name) + '</span>' +
+              (g.tag ? '<span class="eat-group-tag">' + esc(g.tag) + '</span>' : '') +
+            '</div>' +
+            (g.items || []).map(eatItem).join('') +
+          '</div>';
+        }).join('') +
+      '</div>' +
+      '<p class="eat-foot">영업시간은 바뀔 수 있어요 · 링크는 새 창에서 열려요</p>' +
+    '</section>';
+  }
+
   /* ---------- 📖 KBS 한국어능력시험 공부 카드 (집·생활) ---------- */
   function kbsCard() {
     var today = todayStr();
@@ -702,7 +755,8 @@
         '</section>' +
       '</div>' +
     '</div>' +
-    campCard();
+    campCard() +
+    eatsCard();
   }
 
   /* ---------- ✈️ 항공권 · 🏨 숙소 · 💜 콘서트 정보 카드 (호주·메모 · 표시 전용) ---------- */
