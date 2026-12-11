@@ -313,7 +313,7 @@ window.SOAustralia = {
       to: { city: '시드니', airport: '시드니 킹스포드 스미스 공항', code: 'SYD', terminal: 'T2 국내선' },
       airline: '버진 오스트레일리아', flight: 'VA 849',
       pnr: 'URZHAL', seats: '21A/B/C', bags: '위탁 23kg',
-      price: 'A$129.00', priceNote: '1인 기준 · 3인 총 A$387.00 결제 · 약 11.4만 원 · Mastercard 2604',
+      price: 'A$129.00', priceNote: '1인 기준 · 3인 총 A$387.00 (실제 청구 ₩350,284 · 1인 ₩116,761) · Mastercard 2604',
       linkLabel: '예약 조회',
       url: 'https://book.virginaustralia.com/dx/VADX/#/myb?lastName=KIM&pnr=URZHAL'
     },
@@ -505,8 +505,8 @@ window.SOAustralia = {
         amount: 139800, state: '결제 완료'
       },
       {
-        id: 'b2', label: '호주 국내선', detail: '버진 VA 849 · A$129', memo: '3인 A$387 중 1인분',
-        amount: 113700, approx: true, state: '결제 완료'
+        id: 'b2', label: '호주 국내선', detail: '버진 VA 849 · A$129', memo: '3인 ₩350,284 (A$387) 중 1인분',
+        amount: 116761, approx: true, state: '결제 완료'
       },
       {
         id: 'b3', label: '숙소 3곳', detail: '12박 · 3인 기준 1인',
@@ -531,6 +531,6 @@ window.SOAustralia = {
         amount: 761340
       }
     ],
-    note: '국내선 동행 2인분 (은영·연화): A$258 (약 ₩227,400 · 정산 대상)'
+    note: '국내선 동행 2인분 (은영·연화): A$258 (₩233,522 · 1인 ₩116,761 · 정산 대상)'
   }
 };
