@@ -1203,8 +1203,18 @@
     });
     return out;
   }
+  /* STEP 01 '준비' 체크리스트 — 날짜가 정해진 일정이 아니라 응모 전에 끝낼 일들입니다.
+     체크는 일정 줄과 같은 state.japan.steps 에 ID 별로 남습니다. */
+  function jpAllPrep() {
+    var jp = window.SOJapan || {};
+    var out = [];
+    (jp.steps || []).forEach(function (st) {
+      (st.prep || []).forEach(function (p) { out.push({ step: st, row: p }); });
+    });
+    return out;
+  }
   function jpStepCount() {
-    var rows = jpAllRows();
+    var rows = jpAllRows().concat(jpAllPrep());
     var done = rows.filter(function (x) { return jpStepDone(x.row.id); }).length;
     return { done: done, total: rows.length, left: rows.length - done };
   }
@@ -1260,11 +1270,28 @@
   }
 
   function jpStepBlock(st) {
+    var prepHtml = (st.prep && st.prep.length)
+      ? '<p class="jp-prep-head">' + esc(st.prepTitle || '준비') + '</p>' +
+        '<ul class="jp-rows jp-preps">' +
+          st.prep.map(function (p) {
+            var pDone = jpStepDone(p.id);
+            return '<li class="jp-row jp-prep' + (pDone ? ' is-done' : '') + '">' +
+              '<button type="button" class="check sm" data-act="jp-step" data-id="' + esc(p.id) + '"' +
+                ' aria-pressed="' + (pDone ? 'true' : 'false') + '" aria-label="' + esc(p.text) + ' 체크">✓</button>' +
+              '<div class="jp-row-main">' +
+                '<span class="jp-row-label">' + esc(p.text) + '</span>' +
+                (p.note ? '<span class="jp-note">' + esc(p.note) + '</span>' : '') +
+              '</div>' +
+            '</li>';
+          }).join('') +
+        '</ul>'
+      : '';
     return '<article class="jp-step t-' + esc(st.tone) + '">' +
       '<div class="jp-step-head">' +
         '<span class="jp-step-no">' + esc(st.no) + '</span>' +
         '<span class="jp-step-title">STEP ' + esc(st.no) + ' · ' + esc(st.title) + '</span>' +
       '</div>' +
+      prepHtml +
       '<ul class="jp-rows">' + (st.rows || []).map(function (r) { return jpRow({ step: st, row: r }); }).join('') + '</ul>' +
     '</article>';
   }
@@ -1294,25 +1321,74 @@
     return '<div class="jp-status">' + head + body + '</div>';
   }
 
-  function jpStayCard() {
+  /* 💿 STEP 01 CD 구매 · 배대지 카드 — 주문번호는 길게 누르지 않아도 '복사'로 바로 쓸 수 있게 */
+  function jpCdCard() {
     var jp = window.SOJapan || {};
-    var s = jp.stay;
-    if (!s) return '';
-    return '<section class="card jp-card jp-stay-card">' +
+    var cd = jp.cdOrder;
+    if (!cd) return '';
+    return '<section class="card jp-card jp-cd-card">' +
       '<div class="card-head">' +
-        '<span class="card-title">🏨 STAY · 참고 숙소</span>' +
-        '<span class="card-hint">신주쿠</span>' +
+        '<span class="card-title">💿 ' + esc(cd.step) + ' · ' + esc(cd.title) + '</span>' +
+        '<span class="card-hint">결제 완료</span>' +
       '</div>' +
-      '<h3 class="jp-stay-name">' + esc(s.name) + '</h3>' +
-      '<p class="jp-stay-addr">📍 ' + esc(s.address) +
-        (s.mapUrl ? ' <a class="map-link" href="' + esc(s.mapUrl) + '" target="_blank" rel="noopener">지도 ↗</a>' : '') +
-      '</p>' +
+      '<div class="jp-cd-ord">' +
+        '<span class="jp-cd-k">주문번호</span>' +
+        '<b class="jp-cd-no">' + esc(cd.orderNo) + '</b>' +
+        '<button type="button" class="jp-cd-copy" data-act="copy-text" data-copy="' + esc(cd.orderNo) + '"' +
+          ' data-label="복사" aria-label="주문번호 복사">복사</button>' +
+      '</div>' +
+      '<p class="jp-cd-prod">' + esc(cd.productKo) + '</p>' +
+      (cd.product ? '<p class="jp-cd-prod-jp">' + esc(cd.product) + '</p>' : '') +
+      ((cd.rows && cd.rows.length)
+        ? '<ul class="info-facts">' + cd.rows.map(function (x) {
+            return '<li><span class="if-k">' + esc(x.k) + '</span><span class="if-v">' + esc(x.v) + '</span></li>';
+          }).join('') + '</ul>'
+        : '') +
+      (cd.address ? '<p class="jp-cd-addr">🏣 ' + esc(cd.address) + '</p>' : '') +
+      ((cd.notes && cd.notes.length)
+        ? '<ul class="jp-cd-notes">' + cd.notes.map(function (n) {
+            return '<li>' + esc(n) + '</li>';
+          }).join('') + '</ul>'
+        : '') +
+    '</section>';
+  }
+
+  /* 🏨 숙소 카드 — 예약 완료(4/24~25)와 미예약(4/10~11)을 한눈에 구분해서 */
+  function jpStayCard(s) {
+    if (!s) return '';
+    var booked = s.tone === 'done';
+    return '<article class="jp-stay' + (booked ? ' is-booked' : ' is-todo') + '">' +
+      '<div class="jp-stay-top">' +
+        '<h3 class="jp-stay-name">' + esc(s.name) + '</h3>' +
+        '<span class="jp-stay-badge">' + esc(s.status) + '</span>' +
+      '</div>' +
+      '<p class="jp-stay-when">🗓️ ' + esc(s.dates) + ' · ' + esc(s.nights) +
+        (s.bookedAt ? ' · ' + esc(s.bookedAt) : '') + '</p>' +
+      (s.address
+        ? '<p class="jp-stay-addr">📍 ' + esc(s.address) +
+            (s.mapUrl ? ' <a class="map-link" href="' + esc(s.mapUrl) + '" target="_blank" rel="noopener">지도 ↗</a>' : '') +
+          '</p>'
+        : '') +
       ((s.facts && s.facts.length)
         ? '<ul class="info-facts">' + s.facts.map(function (x) {
             return '<li><span class="if-k">' + esc(x.k) + '</span><span class="if-v">' + esc(x.v) + '</span></li>';
           }).join('') + '</ul>'
         : '') +
       (s.note ? '<p class="jp-stay-note">' + esc(s.note) + '</p>' : '') +
+    '</article>';
+  }
+
+  function jpStayList() {
+    var jp = window.SOJapan || {};
+    var list = jp.stays || (jp.stay ? [jp.stay] : []);
+    if (!list.length) return '';
+    var booked = list.filter(function (s) { return s && s.tone === 'done'; }).length;
+    return '<section class="card jp-card jp-stays-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">🏨 ' + esc(jp.stayTitle || '숙소') + '</span>' +
+        '<span class="card-hint">예약 ' + booked + '/' + list.length + '</span>' +
+      '</div>' +
+      list.map(jpStayCard).join('') +
     '</section>';
   }
 
@@ -1357,6 +1433,8 @@
         jp.steps.map(jpStepBlock).join('') +
       '</section>' +
 
+      jpCdCard() +
+
       '<section class="card jp-card">' +
         '<div class="card-head">' +
           '<span class="card-title">✅ ' + esc(jp.statusTitle) + '</span>' +
@@ -1378,7 +1456,7 @@
         '</ul>' +
       '</section>' +
 
-      jpStayCard();
+      jpStayList();
   }
 
   /* ---------- 💻 디지털 화면 ---------- */
@@ -1716,6 +1794,17 @@
     var au = window.SOAustralia || {};
     var msg = (au.transit && au.transit.melbourne && au.transit.melbourne.message) || '';
     if (!msg || !btn) return;
+    copyToClipboard(msg, btn);
+  }
+
+  /* 글자 하나(주문번호 등)를 눌러서 바로 복사 — 클립보드 API가 막힌 화면에서는 예전 방식으로 */
+  function copyTextValue(btn) {
+    var text = btn ? btn.getAttribute('data-copy') : '';
+    if (!text || !btn) return;
+    copyToClipboard(text, btn);
+  }
+
+  function copyToClipboard(msg, btn) {
     function done() {
       var label = btn.getAttribute('data-label') || btn.textContent;
       btn.setAttribute('data-label', label);
@@ -1762,6 +1851,7 @@
       if (act === 'sched-range') { schedRange = t.getAttribute('data-r') === 'all' ? 'all' : 'month'; render(); return; }
       if (act === 'lock') { if (window.SOLock) window.SOLock.lock(); return; }
       if (act === 'copy-transit') { copyTransitMessage(t); return; }
+      if (act === 'copy-text') { copyTextValue(t); return; }
       if (act === 'open-seat') { openSeat(t.getAttribute('data-src'), t.getAttribute('data-label')); return; }
       if (act === 'close-seat') { closeSeat(); return; }
       if (act === 'seat-zoom') { toggleSeatZoom(); return; }

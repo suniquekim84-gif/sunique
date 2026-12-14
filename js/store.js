@@ -284,6 +284,21 @@
     if (!saved.japan.status || typeof saved.japan.status !== 'object') saved.japan.status = {};
   }
 
+  /* 2026-12-14: 🇯🇵 일본 탭에 새로 확정된 숙소·CD 주문을 반영했습니다.
+     · 아파트먼트 호텔 신주쿠 4/24(토)~4/25(일) 1박 예약 완료(12/13) · 4/10~11은 미예약
+     · 유니버설 뮤직 스토어 CD 구매 완료 — 주문번호 3-6771245 · 3,410엔 · 출하 예정 2027-01-29
+     숙소·주문 정보는 data.js 표시 내용이라 저장본과 상관없이 보이고,
+     이미 열어 둔 기기에는 STEP 01 '준비' 체크 중 CD 구매(st1-0a)만 새로 체크해 둡니다.
+     사용자가 직접 체크·해제한 다른 항목은 건드리지 않습니다. */
+  function markJapanCdBought(saved) {
+    if (!saved.japan || typeof saved.japan !== 'object') saved.japan = {};
+    if (!saved.japan.steps || typeof saved.japan.steps !== 'object') saved.japan.steps = {};
+    if (!saved.japan.status || typeof saved.japan.status !== 'object') saved.japan.status = {};
+    if (!Object.prototype.hasOwnProperty.call(saved.japan.steps, 'st1-0a')) {
+      saved.japan.steps['st1-0a'] = true;
+    }
+  }
+
   var MIGRATIONS = [
     { id: 'drop-mail-reminders-2026-11-30', run: dropMailReminders },
     { id: 'sister-birthday-to-memorial-2026-11-30', run: sisterBirthdayToMemorial },
@@ -294,7 +309,8 @@
     { id: 'au-concerts-hotels-2026-12-01', run: mergeTripMemo },
     { id: 'au-afpr-13308-2026-12-01', run: addAuConcertBookingNo },
     { id: 'au-memo-to-cards-2026-12-01', run: dropDefaultTripMemo },
-    { id: 'add-japan-planner-2026-12-14', run: addJapanPlanner }
+    { id: 'add-japan-planner-2026-12-14', run: addJapanPlanner },
+    { id: 'japan-cd-bought-2026-12-14', run: markJapanCdBought }
   ];
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
