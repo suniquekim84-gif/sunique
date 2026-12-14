@@ -1499,6 +1499,15 @@ html.is-locked .app { display: none; }
 .jp-note { font-size: 9px; font-weight: 700; color: #A79BC8; line-height: 1.35; word-break: keep-all; }
 .jp-row.is-done .jp-row-label { text-decoration: line-through; color: #B3A8CC; }
 .jp-row.is-done .jp-note { color: #C8C0DA; }
+.jp-prep-head {
+  margin: 2px 0 3px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #A79BC8;
+}
+.jp-preps { margin: 0 0 8px; padding: 0 0 7px; border-bottom: 1px dashed #E7DEF8; }
+.jp-prep .jp-row-label { font-weight: 700; }
 .jp-tag {
   flex: 0 0 auto;
   margin-top: 1px;
@@ -1552,10 +1561,26 @@ html.is-locked .app { display: none; }
 .jp-cp-no { flex: 0 0 auto; font-size: 9.5px; font-weight: 800; color: #6C4BD6; background: #F1ECFF; border-radius: 6px; padding: 2px 5px; line-height: 1.4; }
 .jp-cp-text { font-size: 11.5px; font-weight: 700; color: #4A3E6B; line-height: 1.4; word-break: keep-all; }
 
-.jp-stay-name { margin: 0 6px 3px; font-size: 15px; font-weight: 800; color: #3A2B6B; letter-spacing: -0.02em; }
-.jp-stay-addr { margin: 0 6px 9px; font-size: 11px; font-weight: 700; color: #9A8FB8; word-break: break-word; }
+.jp-stays-card { margin-top: 0; }
+.jp-stay {
+  margin-top: 8px;
+  padding: 11px 12px 10px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #E7DEF8;
+}
+.jp-stay:first-of-type { margin-top: 4px; }
+.jp-stay.is-todo { background: #FFFCF5; border-color: #F0E0BC; border-style: dashed; }
+.jp-stay-top { display: flex; align-items: center; gap: 8px; }
+.jp-stay-name { margin: 0; flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 800; color: #3A2B6B; letter-spacing: -0.02em; word-break: keep-all; line-height: 1.3; }
+.jp-stay-badge { flex: 0 0 auto; font-size: 9px; font-weight: 800; border-radius: 999px; padding: 3px 7px; letter-spacing: -0.01em; }
+.jp-stay.is-booked .jp-stay-badge { background: #E6F6ED; color: #2F8F5B; }
+.jp-stay.is-todo .jp-stay-badge { background: #FFF0D6; color: #A5762A; }
+.jp-stay-when { margin: 5px 0 3px; font-size: 11px; font-weight: 800; color: #6C4BD6; letter-spacing: -0.01em; }
+.jp-stay.is-todo .jp-stay-when { color: #A5762A; }
+.jp-stay-addr { margin: 0 0 8px; font-size: 10.5px; font-weight: 700; color: #9A8FB8; word-break: break-word; line-height: 1.4; }
 .jp-stay-note {
-  margin: 9px 2px 1px;
+  margin: 8px 0 0;
   padding: 7px 9px;
   border-radius: 10px;
   background: #FFF6E4;
@@ -1564,7 +1589,52 @@ html.is-locked .app { display: none; }
   font-weight: 700;
   color: #A5762A;
   line-height: 1.45;
+  word-break: keep-all;
 }
+
+.jp-cd-ord {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 9px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #E6DDFA;
+  box-shadow: 0 5px 14px rgba(108, 75, 214, 0.07);
+}
+.jp-cd-k { flex: 0 0 auto; font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; color: #A79BC8; }
+.jp-cd-no { flex: 1 1 auto; min-width: 0; font-size: 19px; font-weight: 800; letter-spacing: 0.01em; color: #4B2FA8; font-variant-numeric: tabular-nums; }
+.jp-cd-copy {
+  flex: 0 0 auto;
+  border: 1px solid #D8CBF5;
+  background: #F3EEFF;
+  color: #5B3FC4;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+}
+.jp-cd-copy.is-done { background: #E6F6ED; border-color: #C8E8D6; color: #2F8F5B; }
+.jp-cd-prod { margin: 0 0 2px; font-size: 11.5px; font-weight: 800; color: #453A63; word-break: keep-all; line-height: 1.35; }
+.jp-cd-prod-jp { margin: 0 0 8px; font-size: 9px; font-weight: 700; color: #BEB5D3; word-break: break-word; line-height: 1.4; }
+.jp-cd-addr {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #F7F4FF;
+  border: 1px solid #E9E0FB;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #5D5378;
+  word-break: break-word;
+  line-height: 1.45;
+}
+.jp-cd-notes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.jp-cd-notes li { position: relative; padding-left: 11px; font-size: 10.5px; font-weight: 700; color: #7A6E96; line-height: 1.45; word-break: keep-all; }
+.jp-cd-notes li::before { content: '·'; position: absolute; left: 2px; color: #B9AADF; font-weight: 800; }
 .pi.pnk { background: #FBE3F0; }
 .c-pink { background: #E8619B; }
 
