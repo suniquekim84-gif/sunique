@@ -275,6 +275,15 @@
     });
   }
 
+  /* 2026-12-14: 호주·메모 탭을 '호주'와 '일본'으로 나누고 🇯🇵 일본 탭에 티켓팅 플래너를 넣었습니다.
+     이미 열어 둔 기기의 저장본에는 이 체크 묶음이 없으므로 빈 상태({ steps:{}, status:{} })만 채웁니다.
+     다른 탭의 일정·알림·메모·체크 상태는 그대로 둡니다. */
+  function addJapanPlanner(saved) {
+    if (!saved.japan || typeof saved.japan !== 'object') saved.japan = {};
+    if (!saved.japan.steps || typeof saved.japan.steps !== 'object') saved.japan.steps = {};
+    if (!saved.japan.status || typeof saved.japan.status !== 'object') saved.japan.status = {};
+  }
+
   var MIGRATIONS = [
     { id: 'drop-mail-reminders-2026-11-30', run: dropMailReminders },
     { id: 'sister-birthday-to-memorial-2026-11-30', run: sisterBirthdayToMemorial },
@@ -284,7 +293,8 @@
     { id: 'au-flight-booked-urhzal-2026-12-01', run: markAuFlightBooked },
     { id: 'au-concerts-hotels-2026-12-01', run: mergeTripMemo },
     { id: 'au-afpr-13308-2026-12-01', run: addAuConcertBookingNo },
-    { id: 'au-memo-to-cards-2026-12-01', run: dropDefaultTripMemo }
+    { id: 'au-memo-to-cards-2026-12-01', run: dropDefaultTripMemo },
+    { id: 'add-japan-planner-2026-12-14', run: addJapanPlanner }
   ];
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -333,6 +343,9 @@
       }
       /* 2026-12-01: 클립 챌린지 · 쿠파스 묶음이 없으면 채웁니다 (기존 값은 유지). */
       fillDigitalExtras(saved, seed);
+
+      /* 2026-12-14: 🇯🇵 일본 콘서트 티켓팅 플래너 체크 묶음. */
+      if (!saved.japan || typeof saved.japan !== 'object') saved.japan = clone(seed.japan);
 
       /* 2026-12-01: 📖 KBS 한국어능력시험 공부 — 날짜별 체크만 있으면 됩니다. */
       if (!saved.study || typeof saved.study !== 'object') saved.study = clone(seed.study);
