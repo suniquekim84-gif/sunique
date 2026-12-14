@@ -127,6 +127,15 @@ window.SOSeed = {
     coupas: {
       days: {}
     }
+  },
+
+  /* 🇯🇵 일본 콘서트 티켓팅 플래너 체크 상태 (2026-12-14 추가)
+     단계별 체크 steps: { 'st1-1': true }
+     확보 현황표 status: { 'cd:t1': false } — 행 id + ':' + 공연 id
+     계획 내용은 파일 아래 window.SOJapan 에 있습니다. */
+  japan: {
+    steps: {},
+    status: {}
   }
 };
 
@@ -532,5 +541,127 @@ window.SOAustralia = {
       }
     ],
     note: '국내선 동행 2인분 (은영·연화): A$258 (₩233,522 · 1인 ₩116,761 · 정산 대상)'
+  }
+};
+
+/* 🇯🇵 일본 콘서트 티켓팅 플래너 (2026-12-14 추가 · 표시 전용 + 체크는 기기에 저장)
+   선정 님이 만든 인포그래픽(2026-12-14, attachments/2026-12-14/43181-05ebd74ba0614c649204e73c13294138.jpg)
+   내용을 그대로 옮겼습니다. 목표 공연은 참석 가능한 두 날짜(4/10 · 4/24, 도쿄 국립경기장)이고,
+   선행 응모는 ① JPFC + CD 구매자 → ② JPFC 회원 → ③ GLOBAL / US 멤버십 순서입니다.
+   `start`는 그 단계가 시작하는 날짜로, 앱에서 '다음 할 일 · D-day'를 계산할 때 씁니다.
+   체크 상태(단계별 체크 · 확보 현황표)는 js/store.js 의 `japan` 묶음에 기기별로 저장됩니다. */
+window.SOJapan = {
+  tour: "BTS WORLD TOUR 'ARIRANG' IN JAPAN 2027",
+  plannerTitle: '나의 BTS 일본 콘서트 도전',
+  plannerSub: 'MY TICKETING PLANNER',
+  targetsTitle: '나의 목표 공연',
+  targetsNote: '참석 가능한 날은 딱 이 두 날짜!',
+  targets: [
+    {
+      id: 't1', no: '01', md: '4.10', date: '2027-04-10', day: 'SAT',
+      dateKo: '2027년 4월 10일 토요일',
+      venue: '도쿄 국립경기장', venueEn: 'JAPAN NATIONAL STADIUM'
+    },
+    {
+      id: 't2', no: '02', md: '4.24', date: '2027-04-24', day: 'SAT',
+      dateKo: '2027년 4월 24일 토요일',
+      venue: '도쿄 국립경기장', venueEn: 'JAPAN NATIONAL STADIUM'
+    }
+  ],
+
+  /* 단계별 티켓팅 일정 — row.tag: 응모 · 발표 · 입금 · 신청 / myday: 1/30 나의 응모 예정일 */
+  steps: [
+    {
+      id: 'cd', no: '01', title: 'JPFC + CD 구매자 선행', tone: 'purple',
+      rows: [
+        {
+          id: 'st1-1', start: '2027-01-07', when: '1/7 ~ 1/14', time: '13:00 ~ 23:59',
+          label: '선행 응모', note: '4/10 · 4/24 두 공연 모두 응모', tag: '응모', tone: 'apply'
+        },
+        {
+          id: 'st1-2', start: '2027-01-29', when: '1/29 (금)', time: '18:00',
+          label: '당첨 발표', note: '', tag: '발표', tone: 'result'
+        },
+        {
+          id: 'st1-3', start: '2027-02-01', when: '2/1 (월)', time: '23:00까지',
+          label: '입금 마감', note: '', tag: '입금', tone: 'pay'
+        }
+      ]
+    },
+    {
+      id: 'jp', no: '02', title: 'JPFC 회원 선행', tone: 'pink',
+      rows: [
+        {
+          id: 'st2-1', start: '2027-01-27', when: '1/27 ~ 2/1', time: '13:00 ~ 23:59',
+          label: '전체 응모 기간', note: '', tag: '응모', tone: 'apply'
+        },
+        {
+          id: 'st2-2', start: '2027-01-30', when: '1/30 (토)', time: '',
+          label: '낙선한 날짜만 재응모', note: '나의 응모 예정일 · CD 구매자 선행 결과 확인 후 신청',
+          tag: 'MY DAY', tone: 'myday', myday: true
+        },
+        {
+          id: 'st2-3', start: '2027-02-12', when: '2/12 (금)', time: '18:00',
+          label: '당첨 발표', note: '', tag: '발표', tone: 'result'
+        },
+        {
+          id: 'st2-4', start: '2027-02-15', when: '2/15 (월)', time: '23:00까지',
+          label: '입금 마감', note: '', tag: '입금', tone: 'pay'
+        }
+      ]
+    },
+    {
+      id: 'gl', no: '03', title: 'GLOBAL / US 멤버십 선행', tone: 'mint',
+      rows: [
+        {
+          id: 'st3-1', start: '2027-02-15', when: '2/15 ~ 2/18', time: '',
+          label: '사전 신청', note: '위버스', tag: '신청', tone: 'apply'
+        },
+        {
+          id: 'st3-2', start: '2027-02-25', when: '2/25 ~ 2/28', time: '',
+          label: '추첨 응모', note: '로손티켓 · 앞선 추첨에서 확보하지 못한 날짜 재응모',
+          tag: '응모', tone: 'apply'
+        },
+        {
+          id: 'st3-3', start: '2027-03-04', when: '3/4 (목)', time: '18:00',
+          label: '당첨 발표', note: '', tag: '발표', tone: 'result'
+        }
+      ]
+    }
+  ],
+
+  /* 나의 티켓 확보 현황 — 행(응모 구분) × 열(공연 날짜) 체크표 */
+  statusTitle: '나의 티켓 확보 현황',
+  statusRows: [
+    { id: 'cd', label: 'CD 구매자 선행', tone: 'purple' },
+    { id: 'jp', label: 'JPFC 회원 선행', tone: 'pink' },
+    { id: 'gl', label: 'GLOBAL 선행', tone: 'mint' },
+    { id: 'final', label: '최종 티켓 확보', tone: 'gold', key: true }
+  ],
+
+  /* 꼭 기억할 체크포인트 — 순서대로 읽는 안내 */
+  checkpointTitle: '꼭 기억할 체크포인트',
+  checkpoints: [
+    'CD 선행 결과 확인 후 JPFC 회원 선행 신청',
+    '당첨·입금 완료한 공연은 이후 선행 응모에서 제외',
+    '글로벌 추첨은 글로벌 멤버십 등록 정보로 신청',
+    '일본 추첨은 일본 멤버십 등록 정보로 신청',
+    '본인 명의 및 멤버십 유효기간 확인'
+  ],
+
+  /* 🏨 참고 숙소 메모 — 선정 님이 직접 예약한 숙소.
+     예약 날짜·총액·체크아웃일은 확인하지 못해 적지 않았습니다(지어내지 않음). */
+  stayTitle: '참고 숙소',
+  stay: {
+    name: '아파트먼트 호텔 신주쿠',
+    address: '4-chōme-4-10 Shinjuku, Tokyo',
+    mapUrl: 'https://maps.google.com/?cid=3373653376258611798',
+    facts: [
+      { k: '신주쿠역', v: '도보 6분 · 400m' },
+      { k: '국립경기장', v: 'JR 소부선 센다가야 2정거장(3분·155엔) 또는 오에도선 국립경기장역 2정거장(4분·178엔) · 10~15분' },
+      { k: '걸어서', v: '국립경기장까지 도보 24분 · 1.7km' },
+      { k: '프런트', v: '12:00~21:00 — 21시 이후 도착하면 셀프 체크인 여부를 예약 내역에서 확인' }
+    ],
+    note: '예약 날짜·총액·체크아웃일은 예약 내역에서 확인이 필요해요'
   }
 };
