@@ -1354,6 +1354,220 @@ html.is-locked .app { display: none; }
 .lock-pad .pad-sub { font-size: 14px; color: #8C7E6B; background: rgba(255, 255, 255, 0.55); }
 .lock-foot { margin: 16px 0 0; font-size: 11.5px; color: #B3A794; font-weight: 700; }
 
+/* ---------- 일본 (🇯🇵 BTS 티켓팅 플래너) ---------- */
+.jp-card {
+  background: linear-gradient(165deg, #FCFAFF 0%, #F7F2FF 58%, #F1E9FF 100%);
+  border-color: #E9E0FB;
+  margin-bottom: 16px;
+}
+.jp-card:last-child { margin-bottom: 0; }
+.jp-hero { padding-top: 18px; }
+.jp-kicker {
+  margin: 0 0 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #8E7FBE;
+  line-height: 1.4;
+}
+.jp-h2 {
+  margin: 0 0 4px;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  color: #3A2B6B;
+  word-break: keep-all;
+}
+.jp-sub {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #9A8FB8;
+  line-height: 1.5;
+}
+.jp-sec {
+  margin: 16px 0 8px;
+  padding: 0 2px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #8E7FBE;
+}
+.jp-sec span { letter-spacing: -0.01em; font-size: 10.5px; color: #D2588F; }
+
+.jp-next {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #E6DDFA;
+  box-shadow: 0 6px 16px rgba(108, 75, 214, 0.08);
+}
+.jp-next-dday {
+  flex: 0 0 auto;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #6C4BD6;
+  line-height: 1;
+  white-space: nowrap;
+}
+.jp-next-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.jp-next-k { font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; color: #A79BC8; }
+.jp-next-t { font-size: 13px; font-weight: 800; color: #3A2B6B; letter-spacing: -0.02em; word-break: keep-all; }
+.jp-next-when { font-size: 10.5px; font-weight: 700; color: #9A8FB8; }
+.jp-next.is-done .jp-next-dday { color: #4FB477; }
+
+.jp-targets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.jp-target {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 24px 9px 10px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #E9E1FB;
+  box-shadow: 0 5px 14px rgba(120, 96, 190, 0.08);
+  overflow: hidden;
+  min-width: 0;
+}
+.jp-target-no { font-size: 8.5px; font-weight: 800; letter-spacing: 0.08em; color: #A79BC8; }
+.jp-target-top { display: flex; align-items: center; gap: 5px; }
+.jp-target-date { font-size: 25px; font-weight: 800; letter-spacing: -0.045em; line-height: 1.05; color: #4B2FA8; }
+.jp-target-day {
+  font-size: 8.5px; font-weight: 800; letter-spacing: 0.04em;
+  color: #fff; background: #6C4BD6; border-radius: 4px; padding: 1px 4px;
+}
+.jp-target-ko { font-size: 9.5px; font-weight: 700; color: #9C93B4; word-break: keep-all; }
+.jp-target-venue { font-size: 10.5px; font-weight: 800; color: #453A63; word-break: keep-all; }
+.jp-target-venue-en { font-size: 7.5px; font-weight: 800; letter-spacing: 0.04em; color: #BEB5D3; }
+.jp-stub {
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 19px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #8163E4 0%, #5B3FC0 100%);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 6.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  writing-mode: vertical-rl;
+  border-left: 1px dashed rgba(255, 255, 255, 0.45);
+}
+
+.jp-step {
+  margin-top: 10px;
+  padding: 8px 10px 6px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #EDE7FA;
+}
+.jp-step:first-of-type { margin-top: 2px; }
+.jp-step-head { display: flex; align-items: center; gap: 8px; padding: 2px 0 6px; }
+.jp-step-no {
+  flex: 0 0 auto;
+  width: 23px; height: 23px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 10.5px; font-weight: 800; color: #fff;
+  background: #6C4BD6;
+}
+.jp-step.t-pink .jp-step-no { background: #E8619B; }
+.jp-step.t-mint .jp-step-no { background: #2FAE9B; }
+.jp-step-title { font-size: 12px; font-weight: 800; color: #3E3260; letter-spacing: -0.01em; word-break: keep-all; }
+.jp-rows { list-style: none; margin: 0; padding: 0; }
+.jp-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 2px;
+  border-top: 1px solid #F3EEFB;
+}
+.jp-row.is-myday { background: #FFF3F8; border-radius: 10px; padding: 8px 6px; margin: 0 -4px; }
+.jp-row-when { flex: 0 0 62px; width: 62px; display: flex; flex-direction: column; gap: 1px; }
+.jp-row-when b { font-size: 10.5px; font-weight: 800; color: #4A3E6B; line-height: 1.3; }
+.jp-row-when span { font-size: 9px; font-weight: 700; color: #A79BC8; line-height: 1.3; }
+.jp-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.jp-row-label { font-size: 11.5px; font-weight: 800; color: #453A63; line-height: 1.35; word-break: keep-all; }
+.jp-note { font-size: 9px; font-weight: 700; color: #A79BC8; line-height: 1.35; word-break: keep-all; }
+.jp-row.is-done .jp-row-label { text-decoration: line-through; color: #B3A8CC; }
+.jp-row.is-done .jp-note { color: #C8C0DA; }
+.jp-tag {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  border-radius: 999px;
+  padding: 2px 7px;
+  white-space: nowrap;
+  background: #EFE9FF;
+  color: #6C4BD6;
+}
+.jp-tag.t-result { background: #FFE8EF; color: #D2588F; }
+.jp-tag.t-pay { background: #FFF0D6; color: #A5762A; }
+.jp-tag.t-myday { background: #F0559A; color: #fff; }
+
+.jp-status { margin-top: 10px; border: 1px solid #E7DEF8; border-radius: 14px; overflow: hidden; background: #fff; }
+.jp-st-head {
+  display: grid;
+  grid-template-columns: 1fr 54px 54px;
+  align-items: center;
+  padding: 8px 10px;
+  background: #4B2FA8;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+}
+.jp-st-h-name { letter-spacing: 0.04em; }
+.jp-st-h-date { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.jp-st-h-date b { font-size: 11px; font-weight: 800; }
+.jp-st-h-date small { font-size: 8px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.82; }
+.jp-st-row {
+  display: grid;
+  grid-template-columns: 1fr 54px 54px;
+  align-items: center;
+  padding: 6px 10px;
+  border-top: 1px solid #F1EBFA;
+}
+.jp-st-row.is-key { background: #FBF3DC; }
+.jp-st-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 11px; font-weight: 800; color: #453A63; word-break: keep-all; }
+.jp-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+.jp-dot.d-purple { background: #6C4BD6; }
+.jp-dot.d-pink { background: #E8619B; }
+.jp-dot.d-mint { background: #2FAE9B; }
+.jp-dot.d-gold { background: #E0A32A; }
+.jp-st-cell { display: grid; place-items: center; }
+.jp-st-row.is-key .check { border-color: #D9BE86; }
+
+.jp-cp-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
+.jp-cp { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid #EFEAFB; }
+.jp-cp-no { flex: 0 0 auto; font-size: 9.5px; font-weight: 800; color: #6C4BD6; background: #F1ECFF; border-radius: 6px; padding: 2px 5px; line-height: 1.4; }
+.jp-cp-text { font-size: 11.5px; font-weight: 700; color: #4A3E6B; line-height: 1.4; word-break: keep-all; }
+
+.jp-stay-name { margin: 0 6px 3px; font-size: 15px; font-weight: 800; color: #3A2B6B; letter-spacing: -0.02em; }
+.jp-stay-addr { margin: 0 6px 9px; font-size: 11px; font-weight: 700; color: #9A8FB8; word-break: break-word; }
+.jp-stay-note {
+  margin: 9px 2px 1px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: #FFF6E4;
+  border: 1px solid #F3E4C2;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #A5762A;
+  line-height: 1.45;
+}
+.pi.pnk { background: #FBE3F0; }
+.c-pink { background: #E8619B; }
+
 /* ---------- 태블릿 / 넓은 화면 ---------- */
 @media (min-width: 720px) {
   .app { padding: 28px 28px 52px; }
@@ -1374,6 +1588,8 @@ html.is-locked .app { display: none; }
   .card { padding: 20px 18px 18px; border-radius: 28px; }
   .today-card { margin-top: 18px; }
   .lock-pad button { height: 62px; }
+  .jp-target-date { font-size: 30px; }
+  .jp-st-head, .jp-st-row { grid-template-columns: 1fr 68px 68px; }
 }
 
 @media (min-width: 1000px) {
@@ -1393,6 +1609,8 @@ html.is-locked .app { display: none; }
   .part-btn { font-size: 13px; padding: 10px; }
   .part-btn .cnt { font-size: 14px; }
   .pin { font-size: 10.5px; padding: 5px 8px 5px 7px; }
+  .jp-row-when { flex-basis: 54px; width: 54px; }
+  .jp-tag { font-size: 8px; padding: 2px 5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
