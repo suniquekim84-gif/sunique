@@ -1,5 +1,5 @@
 /* 선정 비서실 — 화면 그리기와 동작
-   오피스(허브) · 일정·알림 · 강의·업무 · 집·생활 · 호주·메모 · 디지털 */
+   오피스(허브) · 일정·알림 · 강의·업무 · 집·생활 · 호주 · 일본 · 디지털 */
 (function () {
   'use strict';
 
@@ -271,13 +271,15 @@
     var homeCount = state.chores.filter(function (c) { return !c.done; }).length + (kbsDone(todayStr()) ? 0 : 1);   /* 생활 할 일 + 오늘 공부 */
     var digitalCount = digLeft() + coupasLeftToday();   /* 디지털 체크 + 오늘 남은 쿠파스 */
     var auCount = state.au.filter(function (a) { return !a.done; }).length + state.memos.length;
+    var jpCount = jpStepCount().left;   /* 일본 티켓팅 단계 중 남은 체크 */
 
     var parts = [
       { key: 'work', ico: '🎤', label: '강의·업무', cnt: lectureCount, cls: 'lav' },
       { key: 'schedule', ico: '🔔', label: '일정·알림', cnt: schedCount, cls: 'yel' },
       { key: 'home', ico: '🏠', label: '집·생활', cnt: homeCount, cls: 'grn' },
-      { key: 'au', ico: '✈️', label: '호주·메모', cnt: auCount, cls: 'blu' },
-      { key: 'digital', ico: '💻', label: '디지털', cnt: digitalCount, cls: 'sky', wide: true }
+      { key: 'au', ico: '✈️', label: '호주', cnt: auCount, cls: 'blu' },
+      { key: 'jp', ico: '🗼', label: '일본', cnt: jpCount, cls: 'pnk' },
+      { key: 'digital', ico: '💻', label: '디지털', cnt: digitalCount, cls: 'sky' }
     ];
 
     var nextRem = state.reminders.filter(function (r) { return !r.done; })
@@ -294,10 +296,10 @@
       '<div class="office-grid">' +
         '<section class="hero">' +
           '<p class="eyebrow">WORKSPACE</p>' +
-          '<h2>선정 님, 오늘 챙길<br><span class="mark">5개 파트</span>가 준비돼 있어요</h2>' +
+          '<h2>선정 님, 오늘 챙길<br><span class="mark">6개 파트</span>가 준비돼 있어요</h2>' +
           '<p class="sub">지도 위 핀을 누르면 그 자리의 파트가 바로 열려요.</p>' +
           '<div class="chips">' +
-            '<span class="chip"><i class="c-green"></i>가동 5파트</span>' +
+            '<span class="chip"><i class="c-green"></i>가동 6파트</span>' +
             '<span class="chip"><i class="c-amber"></i>' + esc(chipToday) + '</span>' +
             '<span class="chip"><i class="c-red"></i>' + esc(chipNext) + '</span>' +
           '</div>' +
@@ -315,7 +317,7 @@
 
         '<section class="card map-card">' +
           '<div class="card-head">' +
-            '<span class="card-title">OFFICE MAP · 5 ROOMS</span>' +
+            '<span class="card-title">OFFICE MAP · 6 ROOMS</span>' +
             '<span class="card-hint">핀을 눌러 이동</span>' +
           '</div>' +
           '<div class="map-wrap">' +
@@ -327,7 +329,10 @@
               '<span class="pin-ico">🎤</span><span class="pin-tx">강의·업무</span><i class="pin-dot c-amber"></i>' +
             '</button>' +
             '<button type="button" class="pin pin-plane" data-act="go" data-tab="au" style="left:21%;top:53%">' +
-              '<span class="pin-ico">✈️</span><span class="pin-tx">호주·메모</span><i class="pin-dot c-teal"></i>' +
+              '<span class="pin-ico">✈️</span><span class="pin-tx">호주</span><i class="pin-dot c-teal"></i>' +
+            '</button>' +
+            '<button type="button" class="pin pin-jp" data-act="go" data-tab="jp" style="left:41%;top:87%">' +
+              '<span class="pin-ico">🗼</span><span class="pin-tx">일본</span><i class="pin-dot c-pink"></i>' +
             '</button>' +
             '<button type="button" class="pin pin-home" data-act="go" data-tab="home" style="left:73%;top:63%">' +
               '<span class="pin-ico">🏠</span><span class="pin-tx">집·생활</span><i class="pin-dot c-green"></i>' +
@@ -336,7 +341,7 @@
               '<span class="pin-ico">💻</span><span class="pin-tx">디지털</span><i class="pin-dot c-sky"></i>' +
             '</button>' +
           '</div>' +
-          '<p class="map-foot">5개 방 모두 오늘 열려 있어요 · 비서 써니크</p>' +
+          '<p class="map-foot">6개 방 모두 오늘 열려 있어요 · 비서 써니크</p>' +
         '</section>' +
       '</div>' +
 
@@ -1177,6 +1182,205 @@
     '</div>';
   }
 
+  /* ---------- 🇯🇵 일본 콘서트 티켓팅 플래너 (2026-12-14 추가) ----------
+     선정 님이 만든 인포그래픽을 그대로 옮겨, 목표 공연 · 단계별 응모 일정 · 확보 현황 · 체크포인트를
+     한 화면에서 보고 직접 체크합니다. 체크는 기기(state.japan)에 남습니다. */
+  function jpStore() {
+    if (!state.japan || typeof state.japan !== 'object') state.japan = { steps: {}, status: {} };
+    var j = state.japan;
+    if (!j.steps || typeof j.steps !== 'object') j.steps = {};
+    if (!j.status || typeof j.status !== 'object') j.status = {};
+    return j;
+  }
+  function jpStepDone(id) { return !!jpStore().steps[id]; }
+  function jpStatusDone(rowId, tId) { return !!jpStore().status[rowId + ':' + tId]; }
+
+  function jpAllRows() {
+    var jp = window.SOJapan || {};
+    var out = [];
+    (jp.steps || []).forEach(function (st) {
+      (st.rows || []).forEach(function (r) { out.push({ step: st, row: r }); });
+    });
+    return out;
+  }
+  function jpStepCount() {
+    var rows = jpAllRows();
+    var done = rows.filter(function (x) { return jpStepDone(x.row.id); }).length;
+    return { done: done, total: rows.length, left: rows.length - done };
+  }
+  function jpStatusCount() {
+    var jp = window.SOJapan || {};
+    var rows = jp.statusRows || [];
+    var targets = jp.targets || [];
+    var done = 0;
+    rows.forEach(function (r) {
+      targets.forEach(function (t) { if (jpStatusDone(r.id, t.id)) done++; });
+    });
+    var secured = targets.filter(function (t) { return jpStatusDone('final', t.id); }).length;
+    return { done: done, total: rows.length * targets.length, secured: secured, targets: targets.length };
+  }
+  /* 다음 할 일 — 아직 체크하지 않은 단계 중 날짜가 가장 가까운 것 (다 지난 단계면 그것을 그대로 보여 줌) */
+  function jpNext() {
+    var rows = jpAllRows().filter(function (x) { return !jpStepDone(x.row.id); });
+    if (!rows.length) return null;
+    var today = todayStr();
+    var future = rows.filter(function (x) { return x.row.start >= today; });
+    var pool = future.length ? future : rows;
+    pool.sort(function (a, b) { return a.row.start < b.row.start ? -1 : a.row.start > b.row.start ? 1 : 0; });
+    return pool[0];
+  }
+
+  function jpTargetCard(t) {
+    return '<article class="jp-target">' +
+      '<span class="jp-target-no">TARGET No.' + esc(t.no) + '</span>' +
+      '<div class="jp-target-top">' +
+        '<b class="jp-target-date">' + esc(t.md) + '</b>' +
+        '<span class="jp-target-day">' + esc(t.day) + '</span>' +
+      '</div>' +
+      '<span class="jp-target-ko">' + esc(t.dateKo) + '</span>' +
+      '<span class="jp-target-venue">🏟️ ' + esc(t.venue) + '</span>' +
+      '<span class="jp-target-venue-en">' + esc(t.venueEn) + '</span>' +
+      '<span class="jp-stub" aria-hidden="true">ADMIT ONE</span>' +
+    '</article>';
+  }
+
+  function jpRow(x) {
+    var r = x.row;
+    var done = jpStepDone(r.id);
+    return '<li class="jp-row' + (done ? ' is-done' : '') + (r.myday ? ' is-myday' : '') + '">' +
+      '<button type="button" class="check sm" data-act="jp-step" data-id="' + esc(r.id) + '"' +
+        ' aria-pressed="' + (done ? 'true' : 'false') + '" aria-label="' + esc(r.label) + ' 체크">✓</button>' +
+      '<div class="jp-row-when"><b>' + esc(r.when) + '</b>' + (r.time ? '<span>' + esc(r.time) + '</span>' : '') + '</div>' +
+      '<div class="jp-row-main">' +
+        '<span class="jp-row-label">' + esc(r.label) + '</span>' +
+        (r.note ? '<span class="jp-note">' + esc(r.note) + '</span>' : '') +
+      '</div>' +
+      '<span class="jp-tag t-' + esc(r.tone || 'apply') + '">' + esc(r.tag) + '</span>' +
+    '</li>';
+  }
+
+  function jpStepBlock(st) {
+    return '<article class="jp-step t-' + esc(st.tone) + '">' +
+      '<div class="jp-step-head">' +
+        '<span class="jp-step-no">' + esc(st.no) + '</span>' +
+        '<span class="jp-step-title">STEP ' + esc(st.no) + ' · ' + esc(st.title) + '</span>' +
+      '</div>' +
+      '<ul class="jp-rows">' + (st.rows || []).map(function (r) { return jpRow({ step: st, row: r }); }).join('') + '</ul>' +
+    '</article>';
+  }
+
+  function jpStatusTable() {
+    var jp = window.SOJapan;
+    var targets = jp.targets || [];
+    var rows = jp.statusRows || [];
+    var head = '<div class="jp-st-head">' +
+      '<span class="jp-st-h-name">응모 구분</span>' +
+      targets.map(function (t) {
+        return '<span class="jp-st-h-date"><b>' + esc(md(t.date)) + '</b><small>' + esc(t.day) + '</small></span>';
+      }).join('') + '</div>';
+    var body = rows.map(function (r) {
+      var cells = targets.map(function (t) {
+        var on = jpStatusDone(r.id, t.id);
+        return '<span class="jp-st-cell' + (on ? ' is-done' : '') + '">' +
+          '<button type="button" class="check sm' + (r.key ? ' is-key' : '') + '" data-act="jp-status" data-row="' + esc(r.id) + '"' +
+            ' data-target="' + esc(t.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+            ' aria-label="' + esc(r.label) + ' ' + esc(md(t.date)) + ' 체크">✓</button>' +
+        '</span>';
+      }).join('');
+      return '<div class="jp-st-row' + (r.key ? ' is-key' : '') + '">' +
+        '<span class="jp-st-name"><i class="jp-dot d-' + esc(r.tone) + '"></i>' + esc(r.label) + '</span>' +
+        cells + '</div>';
+    }).join('');
+    return '<div class="jp-status">' + head + body + '</div>';
+  }
+
+  function jpStayCard() {
+    var jp = window.SOJapan || {};
+    var s = jp.stay;
+    if (!s) return '';
+    return '<section class="card jp-card jp-stay-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">🏨 STAY · 참고 숙소</span>' +
+        '<span class="card-hint">신주쿠</span>' +
+      '</div>' +
+      '<h3 class="jp-stay-name">' + esc(s.name) + '</h3>' +
+      '<p class="jp-stay-addr">📍 ' + esc(s.address) +
+        (s.mapUrl ? ' <a class="map-link" href="' + esc(s.mapUrl) + '" target="_blank" rel="noopener">지도 ↗</a>' : '') +
+      '</p>' +
+      ((s.facts && s.facts.length)
+        ? '<ul class="info-facts">' + s.facts.map(function (x) {
+            return '<li><span class="if-k">' + esc(x.k) + '</span><span class="if-v">' + esc(x.v) + '</span></li>';
+          }).join('') + '</ul>'
+        : '') +
+      (s.note ? '<p class="jp-stay-note">' + esc(s.note) + '</p>' : '') +
+    '</section>';
+  }
+
+  function jpView() {
+    var jp = window.SOJapan;
+    if (!jp) return '<p class="empty-line">일본 플래너 데이터를 찾지 못했어요.</p>';
+    var sc = jpStepCount();
+    var stc = jpStatusCount();
+    var next = jpNext();
+
+    var nextHtml = next
+      ? '<div class="jp-next">' +
+          '<div class="jp-next-dday">' + esc(ddayText(next.row.start)) + '</div>' +
+          '<div class="jp-next-main">' +
+            '<span class="jp-next-k">다음 할 일 · STEP ' + esc(next.step.no) + '</span>' +
+            '<b class="jp-next-t">' + esc(next.row.label) + '</b>' +
+            '<span class="jp-next-when">' + esc(next.row.when) + (next.row.time ? ' ' + esc(next.row.time) : '') + '</span>' +
+          '</div>' +
+        '</div>'
+      : '<div class="jp-next is-done">' +
+          '<div class="jp-next-dday">완료</div>' +
+          '<div class="jp-next-main">' +
+            '<span class="jp-next-k">티켓팅 일정</span>' +
+            '<b class="jp-next-t">모든 단계를 체크했어요</b>' +
+          '</div>' +
+        '</div>';
+
+    return '<section class="card jp-card jp-hero">' +
+        '<p class="jp-kicker">🗼 ' + esc(jp.tour) + '</p>' +
+        '<h2 class="jp-h2">' + esc(jp.plannerTitle) + '</h2>' +
+        '<p class="jp-sub">' + esc(jp.plannerSub) + ' · 목표 4/10 · 4/24 도쿄 국립경기장</p>' +
+        nextHtml +
+        '<p class="jp-sec">' + esc(jp.targetsTitle) + ' <span>💜 ' + esc(jp.targetsNote) + '</span></p>' +
+        '<div class="jp-targets">' + jp.targets.map(jpTargetCard).join('') + '</div>' +
+      '</section>' +
+
+      '<section class="card jp-card">' +
+        '<div class="card-head">' +
+          '<span class="card-title">📅 나의 티켓팅 일정</span>' +
+          '<span class="card-hint">' + sc.done + '/' + sc.total + ' 체크</span>' +
+        '</div>' +
+        jp.steps.map(jpStepBlock).join('') +
+      '</section>' +
+
+      '<section class="card jp-card">' +
+        '<div class="card-head">' +
+          '<span class="card-title">✅ ' + esc(jp.statusTitle) + '</span>' +
+          '<span class="card-hint">확보 ' + stc.secured + '/' + stc.targets + '</span>' +
+        '</div>' +
+        '<p class="jp-sub">응모마다 결과가 나오면 그 날짜 칸을 눌러 체크해 두세요.</p>' +
+        jpStatusTable() +
+      '</section>' +
+
+      '<section class="card jp-card">' +
+        '<div class="card-head">' +
+          '<span class="card-title">💡 ' + esc(jp.checkpointTitle) + '</span>' +
+          '<span class="card-hint">' + (jp.checkpoints || []).length + '가지</span>' +
+        '</div>' +
+        '<ul class="jp-cp-list">' +
+          (jp.checkpoints || []).map(function (text, i) {
+            return '<li class="jp-cp"><span class="jp-cp-no">' + p2(i + 1) + '</span><span class="jp-cp-text">' + esc(text) + '</span></li>';
+          }).join('') +
+        '</ul>' +
+      '</section>' +
+
+      jpStayCard();
+  }
+
   /* ---------- 💻 디지털 화면 ---------- */
   function digBar(done, total) {
     var pct = total ? Math.round(done / total * 100) : 0;
@@ -1480,6 +1684,7 @@
     work: workView,
     home: homeView,
     au: auView,
+    jp: jpView,
     digital: digitalView
   };
 
@@ -1596,6 +1801,17 @@
         case 'toggle-au':
           s = find(state.au, id); if (s) s.done = !s.done;
           break;
+        case 'jp-step': {
+          var js = jpStore();
+          if (js.steps[id]) delete js.steps[id]; else js.steps[id] = true;
+          break;
+        }
+        case 'jp-status': {
+          var jst = jpStore();
+          var key = t.getAttribute('data-row') + ':' + t.getAttribute('data-target');
+          if (jst.status[key]) delete jst.status[key]; else jst.status[key] = true;
+          break;
+        }
         case 'del-au':
           state.au = state.au.filter(function (x) { return x.id !== id; });
           break;
