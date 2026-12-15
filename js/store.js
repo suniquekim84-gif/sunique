@@ -84,31 +84,11 @@
     if (!rem) saved.reminders.push(clone(CHECKUP_CALL_REM));
   }
 
-  /* 2026-12-01: 💻 디지털 탭에 🎬 오늘 클립 챌린지 · 🧵 스레드 쿠파스를 추가했습니다.
-     이미 열어 둔 기기의 저장본에는 이 두 묶음이 없으므로 기본값({ weeks:{}, days:{} })만 채우고,
-     youtube·nomad·일정·알림·메모 등 기존 저장 내용은 그대로 둡니다.
-     쿠파스 날짜별 체크는 최근 60일만 남기고 오래된 날짜 키를 정리합니다. */
-  var COUPAS_KEEP_DAYS = 60;
-
-  function fillDigitalExtras(saved, seed) {
-    var d = saved.digital;
-    if (!d || typeof d !== 'object') return;
-    if (!d.clip || typeof d.clip !== 'object') d.clip = clone(seed.digital.clip);
-    if (!d.clip.weeks || typeof d.clip.weeks !== 'object') d.clip.weeks = {};
-    if (!d.coupas || typeof d.coupas !== 'object') d.coupas = clone(seed.digital.coupas);
-    if (!d.coupas.days || typeof d.coupas.days !== 'object') d.coupas.days = {};
-
-    var days = d.coupas.days;
-    Object.keys(days).forEach(function (k) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) delete days[k];
-    });
-    var cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - COUPAS_KEEP_DAYS);
-    var cut = cutoff.getFullYear() + '-' + ('0' + (cutoff.getMonth() + 1)).slice(-2) + '-' + ('0' + cutoff.getDate()).slice(-2);
-    Object.keys(days).forEach(function (k) {
-      if (k < cut) delete days[k];
-    });
-  }
+  /* 2026-12-01: 💻 디지털 탭에 🎬 오늘 클립 챌린지 · 🧵 스레드 쿠파스 · 📖 KBS 공부를 넣었습니다.
+     [...] */
+  /* 2026-12-15: 💻 디지털 탭을 '📸 휴대폰 사진 & 영상 정리'와 '🎬 BTS · 진 유튜브 쇼츠 올리기'
+     두 가지만 남겼습니다. 예전 저장본에는 photos·shorts 묶음이 없으므로 아래 마이그레이션으로
+     한 번만 더하고(같은 id는 건너뜀), 옛 youtube·nomad·clip·coupas 값은 지우지 않고 둡니다. */
 
   /* 2026-12-01: 유튜브는 팬튜브 · 취미 채널이라 수익화 목표를 두지 않습니다.
      그래서 기본 파이프라인의 '유튜브 수익화 조건 확인'(p1)을 빼고, 수익화는 쿠파스 루틴과
@@ -299,6 +279,31 @@
     }
   }
 
+  function addDigitalFocus(saved) {
+    var seed = window.SOSeed;
+    if (!saved.digital || typeof saved.digital !== 'object') saved.digital = {};
+    [['photos', seed.digital.photos], ['shorts', seed.digital.shorts]].forEach(function (pair) {
+      var key = pair[0];
+      if (!Array.isArray(saved.digital[key])) saved.digital[key] = [];
+      pair[1].forEach(function (it) {
+        var has = saved.digital[key].some(function (x) { return x && x.id === it.id; });
+        if (!has) saved.digital[key].push(clone(it));
+      });
+    });
+    if (!Array.isArray(saved.digital.shortsIdeas)) saved.digital.shortsIdeas = [];
+  }
+
+  /* 2026-12-15: 🎤 강의·업무 탭에 '📂 2순위 · 컴퓨터 교안 정리' 업무 카드를 넣었습니다.
+     강의 일정이 없는 기간에 챙기는 일이라, 이 기기의 할 일 목록이 비어 있으면 기본 항목만 더합니다.
+     사용자가 이미 추가·삭제한 항목은 건드리지 않습니다. */
+  function addComputerLessonWorks(saved) {
+    if (!Array.isArray(saved.works)) saved.works = [];
+    (window.SOSeed.works || []).forEach(function (it) {
+      var has = saved.works.some(function (x) { return x && x.id === it.id; });
+      if (!has) saved.works.push(clone(it));
+    });
+  }
+
   var MIGRATIONS = [
     { id: 'drop-mail-reminders-2026-11-30', run: dropMailReminders },
     { id: 'sister-birthday-to-memorial-2026-11-30', run: sisterBirthdayToMemorial },
@@ -310,7 +315,9 @@
     { id: 'au-afpr-13308-2026-12-01', run: addAuConcertBookingNo },
     { id: 'au-memo-to-cards-2026-12-01', run: dropDefaultTripMemo },
     { id: 'add-japan-planner-2026-12-14', run: addJapanPlanner },
-    { id: 'japan-cd-bought-2026-12-14', run: markJapanCdBought }
+    { id: 'japan-cd-bought-2026-12-14', run: markJapanCdBought },
+    { id: 'digital-focus-photos-shorts-2026-12-15', run: addDigitalFocus },
+    { id: 'computer-lesson-works-2026-12-15', run: addComputerLessonWorks }
   ];
 
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -337,28 +344,20 @@
     } else {
       // 빠진 묶음이 있으면 기본값으로 채워 둡니다 (구버전 저장본 보호)
       var seed = window.SOSeed;
-      ['schedules', 'reminders', 'kids', 'chores', 'au', 'memos'].forEach(function (k) {
+      ['schedules', 'reminders', 'kids', 'chores', 'au', 'memos', 'works'].forEach(function (k) {
         if (!Array.isArray(saved[k])) saved[k] = clone(seed[k]);
       });
       if (!saved.lectureChecks || typeof saved.lectureChecks !== 'object') saved.lectureChecks = {};
 
-      /* 2026-11-30: 💻 디지털 탭 추가 — 예전 저장본에는 이 묶음이 없으므로 기본값으로 채웁니다. */
+      /* 2026-12-15: 💻 디지털 탭은 사진·영상 정리와 쇼츠만 남겼습니다. 없는 묶음만 기본값으로 채우고,
+         옛 youtube·nomad·clip·coupas 값은 지우지 않고 그대로 둡니다. */
       if (!saved.digital || typeof saved.digital !== 'object') {
         saved.digital = clone(seed.digital);
       } else {
-        ['youtube', 'nomad'].forEach(function (g) {
-          if (!saved.digital[g] || typeof saved.digital[g] !== 'object') saved.digital[g] = clone(seed.digital[g]);
+        ['photos', 'shorts', 'shortsIdeas'].forEach(function (k) {
+          if (!Array.isArray(saved.digital[k])) saved.digital[k] = clone(seed.digital[k]);
         });
-        ['checklist', 'log', 'ideas'].forEach(function (k) {
-          if (!Array.isArray(saved.digital.youtube[k])) saved.digital.youtube[k] = clone(seed.digital.youtube[k]);
-        });
-        ['prep', 'pipeline', 'workspace', 'memos'].forEach(function (k) {
-          if (!Array.isArray(saved.digital.nomad[k])) saved.digital.nomad[k] = clone(seed.digital.nomad[k]);
-        });
-        if (typeof saved.digital.youtube.goal !== 'string') saved.digital.youtube.goal = '';
       }
-      /* 2026-12-01: 클립 챌린지 · 쿠파스 묶음이 없으면 채웁니다 (기존 값은 유지). */
-      fillDigitalExtras(saved, seed);
 
       /* 2026-12-14: 🇯🇵 일본 콘서트 티켓팅 플래너 체크 묶음. */
       if (!saved.japan || typeof saved.japan !== 'object') saved.japan = clone(seed.japan);
