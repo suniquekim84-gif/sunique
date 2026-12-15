@@ -1692,6 +1692,8 @@ html.is-locked .app { display: none; }
 .cal-dot.dot-personal { background: #6BA383; }
 .cal-dot.dot-travel { background: #4FA6B3; }
 .cal-n { position: absolute; top: 3px; right: 5px; font-size: 8.5px; font-weight: 900; color: #B3A794; }
+/* 2026-12-15: Google 캘린더 자동 반영 상태 한 줄 */
+.cal-sync { margin: 8px 0 0; font-size: 10.5px; font-weight: 800; color: #B0A490; text-align: right; letter-spacing: -0.01em; }
 .cal-sel { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--line); }
 .cal-sel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .cal-sel-date { font-size: 13.5px; font-weight: 900; color: #3B4A5A; letter-spacing: -0.02em; }
