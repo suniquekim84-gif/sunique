@@ -322,6 +322,33 @@
     '</div>';
   }
 
+  /* 📅 Google 캘린더 동기화 — 앱을 열 때 1회, 일정·알림 탭으로 올 때와 앱으로 돌아올 때
+     마지막 확인에서 60초가 지났으면 다시 읽어 옵니다. 실패해도 이 기기 일정은 그대로 씁니다. */
+  var gcalBusy = false;
+  var gcalLastTry = 0;
+
+  function syncLine() {
+    var at = state.gcalSyncedAt ? new Date(state.gcalSyncedAt) : null;
+    if (!at) return '🗓 Google 캘린더 자동 반영 · 확인 중…';
+    return '🗓 Google 캘린더 자동 반영 · 마지막 확인 ' + p2(at.getHours()) + ':' + p2(at.getMinutes());
+  }
+
+  function syncGcal(force) {
+    if (!window.SOStore || !window.SOStore.syncSchedules) return;
+    var now = Date.now();
+    if (gcalBusy) return;
+    if (!force && gcalLastTry && now - gcalLastTry < 60000) return;
+    gcalBusy = true;
+    gcalLastTry = now;
+    window.SOStore.syncSchedules(state).then(function (res) {
+      gcalBusy = false;
+      if (res && res.changed) render();
+      else if (tab === 'schedule') { var line = document.querySelector('.cal-sync'); if (line) line.textContent = syncLine(); }
+    }, function () {
+      gcalBusy = false;
+    });
+  }
+
   /* 📅 달력 도우미 — 그 날짜에 걸치는 일정(기간 일정 포함)을 읽습니다. */
   function schedOn(dateStr) {
     return state.schedules.filter(function (s) {
@@ -419,6 +446,7 @@
           '<button type="button" class="cal-today" data-act="cal-today">오늘</button>' +
         '</div>' +
         calGrid() +
+        '<p class="cal-sync">' + syncLine() + '</p>' +
         '<div class="cal-sel">' + calDayList() + '</div>' +
         '<form class="addform" data-form="sched">' +
           '<div class="addform-row">' +
@@ -1577,6 +1605,7 @@
     if (history.replaceState) history.replaceState(null, '', '#' + next);
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (tab === 'schedule') syncGcal(false);
   }
 
   /* 주소 뒤 #schedule 처럼 파트가 붙어 있으면 그 파트로 바로 엽니다 */
@@ -1665,6 +1694,7 @@
           s = find(state.schedules, id); if (s) s.done = !s.done;
           break;
         case 'del-sched':
+          window.SOStore.forgetGcal(id, state);   /* 캘린더 일정은 지운 기록을 남겨 다시 살아나지 않게 */
           state.schedules = state.schedules.filter(function (x) { return x.id !== id; });
           break;
         case 'toggle-rem':
@@ -1857,11 +1887,14 @@
     render();
   }
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) refreshIfNewDay();
+    if (!document.hidden) { refreshIfNewDay(); syncGcal(false); }
   });
-  window.addEventListener('focus', refreshIfNewDay);
+  window.addEventListener('focus', function () { refreshIfNewDay(); syncGcal(false); });
 
   if (document.readyState !== 'loading') render();
+
+  /* 앱을 열면 한 번 캘린더를 읽어 옵니다 (PIN 을 풀기 전이어도 됩니다). */
+  syncGcal(true);
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
