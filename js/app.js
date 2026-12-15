@@ -6,7 +6,9 @@
   var state = window.SOStore.load();
   var tab = 'office';
   var workFilter = 'all';
-  var schedRange = 'month';   /* 일정 카드: 이번 달만(기본) / 전체 */
+  /* 📅 일정·알림 탭 달력 — 보여 줄 달(YYYY-MM)과 고른 날짜(YYYY-MM-DD). 기본은 오늘. */
+  var calMonth = todayStr().slice(0, 7);
+  var calPick = todayStr();
 
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
   var CATS = {
@@ -83,7 +85,20 @@
     return node[last];
   }
 
-  var DIG_CHECK_LISTS = ['youtube.checklist', 'nomad.prep', 'nomad.pipeline', 'nomad.workspace'];
+  var DIG_CHECK_LISTS = ['photos', 'shorts'];
+
+  /* 🎤 강의·업무 탭의 업무 할 일 (2026-12-15 추가) */
+  function worksLeft() {
+    return (state.works || []).filter(function (w) { return !w.done; }).length;
+  }
+  function worksCount() {
+    var list = state.works || [];
+    return {
+      done: list.filter(function (w) { return w.done; }).length,
+      total: list.length,
+      left: list.filter(function (w) { return !w.done; }).length
+    };
+  }
 
   function digCount(list) {
     var items = digListAt(list);
@@ -98,101 +113,10 @@
     return DIG_CHECK_LISTS.reduce(function (n, p) { return n + digCount(p).left; }, 0);
   }
 
-  /* ---------- 🎬 오늘 클립 챌린지 · 🧵 스레드 쿠파스 도우미 ---------- */
-  function won(n) {
-    return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
-  }
-  /* 예약 금액은 ₩ 기호로 (예: ₩257,657) */
+  /* ---------- 금액 표기 ---------- */
+  /* 금액은 ₩ 기호로 (예: ₩257,657) */
   function wonSym(n) {
     return '₩' + String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  }
-
-  /* 네이버 오늘 클립 챌린지 — 주간 미션: 동영상 3개(+2개) · 게시물 5개(+4개), 단계마다 2,000원 */
-  var CLIP_KINDS = {
-    video: { label: '동영상', ico: '🎬', base: 3, max: 5, pts: 2000 },
-    post:  { label: '게시물', ico: '📝', base: 5, max: 9, pts: 2000 }
-  };
-  var CLIP_WEEK_MAX_PTS = 8000;   /* 동영상 4,000 + 게시물 4,000 */
-
-  function clipStore() {
-    if (!state.digital || typeof state.digital !== 'object') state.digital = {};
-    var c = state.digital.clip;
-    if (!c || typeof c !== 'object') { state.digital.clip = { weeks: {} }; c = state.digital.clip; }
-    if (!c.weeks || typeof c.weeks !== 'object') c.weeks = {};
-    return c;
-  }
-  function clipCount(n) {
-    n = Math.round(+n);
-    return (!isFinite(n) || n < 0) ? 0 : n;
-  }
-  /* 네이버 주차는 일~토 기준이라 주 시작을 일요일로 잡습니다. */
-  function weekKey(d) {
-    var x = startOfDay(d || new Date());
-    x.setDate(x.getDate() - x.getDay());
-    return ymd(x);
-  }
-  function weekRange(key) {
-    var s = parseYmd(key);
-    var e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6);
-    return { start: s, end: e };
-  }
-  function weekLabel(key) {
-    var r = weekRange(key);
-    return (r.start.getMonth() + 1) + '/' + r.start.getDate() + ' ~ ' + (r.end.getMonth() + 1) + '/' + r.end.getDate();
-  }
-  function clipWeek(key) {
-    var weeks = clipStore().weeks;
-    var w = weeks[key];
-    if (!w || typeof w !== 'object') { w = { video: 0, post: 0 }; weeks[key] = w; }
-    w.video = clipCount(w.video);
-    w.post = clipCount(w.post);
-    if (typeof w.memo !== 'string') w.memo = '';
-    return w;
-  }
-  function clipPts(kind, n) {
-    var cfg = CLIP_KINDS[kind];
-    if (!cfg) return 0;
-    n = clipCount(n);
-    return (n >= cfg.base ? cfg.pts : 0) + (n >= cfg.max ? cfg.pts : 0);
-  }
-  function clipWeekPts(w) { return clipPts('video', w.video) + clipPts('post', w.post); }
-  /* 이번 달에 걸치는 주(주 시작~토요일이 이번 달과 겹침)를 이번 달 기록으로 봅니다. */
-  function clipMonthKeys() {
-    var m = thisMonth();
-    return Object.keys(clipStore().weeks).filter(function (k) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return false;
-      return k.slice(0, 7) <= m && ymd(weekRange(k).end).slice(0, 7) >= m;
-    }).sort();
-  }
-  function clipMonthPts() {
-    return clipMonthKeys().reduce(function (n, k) { return n + clipWeekPts(clipWeek(k)); }, 0);
-  }
-
-  /* 스레드 다이어트 쿠파스 — 하루 3번 */
-  var COUPAS_SLOTS = [
-    { time: '09:00', name: '아침 · 식단·간식', ico: '🍳' },
-    { time: '13:30', name: '낮 · 운동기구', ico: '🏋️' },
-    { time: '20:00', name: '저녁 · 미용·보조', ico: '🧴' }
-  ];
-
-  function coupasStore() {
-    if (!state.digital || typeof state.digital !== 'object') state.digital = {};
-    var c = state.digital.coupas;
-    if (!c || typeof c !== 'object') { state.digital.coupas = { days: {} }; c = state.digital.coupas; }
-    if (!c.days || typeof c.days !== 'object') c.days = {};
-    return c;
-  }
-  /* 날짜별 3칸 체크 — 날짜가 바뀌면 새 날짜 키로 오늘 체크가 새로 시작됩니다. */
-  function coupasDay(key) {
-    var c = coupasStore();
-    var src = c.days[key];
-    var out = [];
-    for (var i = 0; i < COUPAS_SLOTS.length; i++) out.push(!!(src && src[i]));
-    if (!Array.isArray(src) || src.length !== out.length) c.days[key] = out;
-    return out;
-  }
-  function coupasLeftToday() {
-    return coupasDay(todayStr()).filter(function (v) { return !v; }).length;
   }
 
   /* 📖 KBS 한국어능력시험 공부 — 날짜별 체크 · 매일 한 페이지라도 풀기 */
@@ -225,21 +149,6 @@
     return n;
   }
 
-  /* 업로드 기록 사이 간격(최근 3회 평균) */
-  function uploadGap(log) {
-    if (log.length < 2) return '';
-    var ds = log.map(function (x) { return x.date; }).filter(Boolean).sort();
-    var gaps = [];
-    for (var i = 1; i < ds.length; i++) {
-      var g = Math.round((parseYmd(ds[i]) - parseYmd(ds[i - 1])) / 86400000);
-      if (g > 0) gaps.push(g);
-    }
-    if (!gaps.length) return '';
-    var recent = gaps.slice(-3);
-    var avg = Math.round(recent.reduce(function (a, b) { return a + b; }, 0) / recent.length);
-    return '최근 간격 평균 ' + avg + '일';
-  }
-
   /* 이번 달(=오늘 기준 YYYY-MM)에 걸치는 일정인지 — 기간 일정은 시작월·종료월 중 하나만 겹쳐도 포함 */
   function thisMonth() { return todayStr().slice(0, 7); }
   function inThisMonth(s) {
@@ -267,9 +176,11 @@
     var chipNext = next ? (md(next.date) + ' ' + next.short) : '다음 일정 없음';
 
     var schedCount = pend.filter(inThisMonth).length;   /* 오피스 칩은 이번 달 남은 일정 기준 */
-    var lectureCount = pend.filter(function (s) { return isCat(s, 'lecture') || isCat(s, 'work'); }).length;
+    var lectureCount = pend.filter(function (s) {
+      return (isCat(s, 'lecture') || isCat(s, 'work')) && daysUntil(s.endDate || s.date) >= 0;
+    }).length + worksLeft();   /* 남은 강의·업무 일정 + 교안 정리 할 일 */
     var homeCount = state.chores.filter(function (c) { return !c.done; }).length + (kbsDone(todayStr()) ? 0 : 1);   /* 생활 할 일 + 오늘 공부 */
-    var digitalCount = digLeft() + coupasLeftToday();   /* 디지털 체크 + 오늘 남은 쿠파스 */
+    var digitalCount = digLeft();   /* 디지털 탭의 남은 체크 (사진·영상 정리 + 쇼츠) */
     var auCount = state.au.filter(function (a) { return !a.done; }).length + state.memos.length;
     var jpCount = jpStepCount().left;   /* 일본 티켓팅 단계 중 남은 체크 */
 
@@ -411,50 +322,107 @@
     '</div>';
   }
 
-  function scheduleView() {
-    var monthOnly = schedRange === 'month';
-    var all = state.schedules.slice().sort(sortSched);
-    if (monthOnly) all = all.filter(inThisMonth);
-    var pending = all.filter(function (s) { return !s.done; });
-    var done = all.filter(function (s) { return s.done; });
-    var left = state.reminders.filter(function (r) { return !r.done; }).length;
-    var monthNo = parseYmd(todayStr()).getMonth() + 1;
-    var hint = monthOnly ? (monthNo + '월 ' + pending.length + '개') : (pending.length + '개 남음');
-    var emptyMsg = monthOnly
-      ? '이번 달 남은 일정이 없어요. 아래에서 바로 추가하거나 ‘전체’로 이후 일정을 볼 수 있어요.'
-      : '남은 일정이 없어요. 아래에서 바로 추가할 수 있어요.';
+  /* 📅 달력 도우미 — 그 날짜에 걸치는 일정(기간 일정 포함)을 읽습니다. */
+  function schedOn(dateStr) {
+    return state.schedules.filter(function (s) {
+      if (!s || !s.date) return false;
+      return s.date <= dateStr && dateStr <= (s.endDate || s.date);
+    }).sort(sortSched);
+  }
 
-    var out = [];
-    var lastMonth = '';
-    pending.forEach(function (s) {
-      var m = s.date.slice(0, 7);
-      if (m !== lastMonth) {
-        var d = parseYmd(s.date);
-        out.push('<p class="month-line">' + d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월</p>');
-        lastMonth = m;
-      }
-      out.push(schedRow(s));
+  function calLabel(monthKey) {
+    var d = parseYmd(monthKey + '-01');
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월';
+  }
+
+  /* 달을 옮기면 고른 날짜도 그 달 1일로 옮겨, 아래 목록이 빈 달을 가리키지 않게 합니다. */
+  function shiftMonth(step) {
+    var d = parseYmd(calMonth + '-01');
+    d.setMonth(d.getMonth() + step);
+    calMonth = ymd(d).slice(0, 7);
+    if (calPick.slice(0, 7) !== calMonth) calPick = calMonth + '-01';
+  }
+
+  function calDots(items) {
+    var seen = {};
+    var out = '';
+    items.forEach(function (s) {
+      var cat = CATS[s.cat] || CATS.personal;
+      if (seen[cat.cls]) return;
+      seen[cat.cls] = 1;
+      out += '<i class="cal-dot ' + cat.cls.replace('tag-', 'dot-') + '"></i>';
     });
-    if (!pending.length) out.push('<p class="empty-line">' + esc(emptyMsg) + '</p>');
-    if (done.length) {
-      out.push('<p class="month-line muted">완료한 일정 ' + done.length + '개</p>');
-      out.push(done.map(schedRow).join(''));
-    }
+    return out;
+  }
 
-    return '<div class="tabs2 range-row" role="group" aria-label="일정 범위">' +
-        '<button type="button" class="filter' + (monthOnly ? ' is-active' : '') + '" data-act="sched-range" data-r="month">이번 달</button>' +
-        '<button type="button" class="filter' + (schedRange === 'all' ? ' is-active' : '') + '" data-act="sched-range" data-r="all">전체</button>' +
+  function calGrid() {
+    var first = parseYmd(calMonth + '-01');
+    var y = first.getFullYear();
+    var mo = first.getMonth();
+    var daysIn = new Date(y, mo + 1, 0).getDate();
+    var cells = [];
+    var i;
+    for (i = 0; i < first.getDay(); i++) cells.push('<span class="cal-cell is-blank" aria-hidden="true"></span>');
+    for (var d = 1; d <= daysIn; d++) {
+      var key = calMonth + '-' + p2(d);
+      var items = schedOn(key);
+      var cls = 'cal-cell' +
+        (key === todayStr() ? ' is-today' : '') +
+        (key === calPick ? ' is-sel' : '') +
+        (items.length ? ' has' : '');
+      cells.push('<button type="button" class="' + cls + '" data-act="cal-pick" data-date="' + key + '"' +
+        ' aria-label="' + esc(dateShort(key) + (items.length ? ' 일정 ' + items.length + '개' : ' 일정 없음')) + '"' +
+        (key === calPick ? ' aria-current="date"' : '') + '>' +
+        '<span class="cal-day">' + d + '</span>' +
+        (items.length
+          ? '<span class="cal-dots">' + calDots(items) + '</span>' +
+            (items.length > 1 ? '<span class="cal-n">' + items.length + '</span>' : '')
+          : '') +
+        '</button>');
+    }
+    return '<div class="cal-week">' + WEEK.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>' +
+      '<div class="cal-grid">' + cells.join('') + '</div>';
+  }
+
+  function calDayList() {
+    var items = schedOn(calPick);
+    var pending = items.filter(function (s) { return !s.done; });
+    var done = items.filter(function (s) { return s.done; });
+    return '<div class="cal-sel-head">' +
+        '<span class="cal-sel-date">' + esc(dateLong(calPick)) + '</span>' +
+        '<span class="cal-sel-n">' + (items.length ? items.length + '개' : '일정 없음') + '</span>' +
       '</div>' +
-      '<div class="split">' +
-      '<section class="card">' +
+      (items.length
+        ? '<div class="list">' +
+            pending.map(schedRow).join('') +
+            (done.length ? '<p class="month-line muted">완료한 일정 ' + done.length + '개</p>' + done.map(schedRow).join('') : '') +
+          '</div>'
+        : '<p class="empty-line">이 날은 일정이 없어요. 아래에서 바로 추가할 수 있어요.</p>');
+  }
+
+  function scheduleView() {
+    var left = state.reminders.filter(function (r) { return !r.done; }).length;
+    var monthCount = state.schedules.filter(function (s) {
+      return !s.done && s.date.slice(0, 7) <= calMonth && calMonth <= (s.endDate || s.date).slice(0, 7);
+    }).length;
+
+    return '<div class="split">' +
+      '<section class="card cal-card">' +
         '<div class="card-head">' +
-          '<span class="card-title">SCHEDULE · 일정</span>' +
-          '<span class="card-hint">' + esc(hint) + '</span>' +
+          '<span class="card-title">SCHEDULE · 달력</span>' +
+          '<span class="card-hint">' + (monthCount ? '이 달 일정 ' + monthCount + '개' : '이 달 일정 없음') + '</span>' +
         '</div>' +
-        '<div class="list">' + out.join('') + '</div>' +
+        '<div class="cal-bar">' +
+          '<button type="button" class="cal-nav" data-act="cal-prev" aria-label="이전 달">‹</button>' +
+          '<span class="cal-now">' + esc(calLabel(calMonth)) + '</span>' +
+          '<button type="button" class="cal-nav" data-act="cal-next" aria-label="다음 달">›</button>' +
+          '<button type="button" class="cal-today" data-act="cal-today">오늘</button>' +
+        '</div>' +
+        calGrid() +
+        '<div class="cal-sel">' + calDayList() + '</div>' +
         '<form class="addform" data-form="sched">' +
           '<div class="addform-row">' +
-            '<input type="date" name="date" value="' + todayStr() + '" required aria-label="날짜">' +
+            '<input type="date" name="date" value="' + esc(calPick) + '" required aria-label="날짜">' +
             '<input type="time" name="time" aria-label="시각 (비우면 종일)">' +
             '<select name="cat" aria-label="구분">' +
               '<option value="lecture">강의</option>' +
@@ -536,9 +504,31 @@
     '</article>';
   }
 
+  function worksChecks() {
+    var list = state.works || [];
+    return (list.length
+      ? '<ul class="checklist">' + list.map(function (it) {
+          return '<li class="' + (it.done ? 'is-done' : '') + '">' +
+            '<button type="button" class="check sm" data-act="toggle-work" data-id="' + esc(it.id) + '" aria-label="체크">✓</button>' +
+            '<span class="ci-text">' + esc(it.text) + '</span>' +
+            '<button type="button" class="del" data-act="del-work" data-id="' + esc(it.id) + '" aria-label="삭제">✕</button>' +
+          '</li>';
+        }).join('') + '</ul>'
+      : '<p class="empty-line">아직 항목이 없어요. 아래에서 적어 보세요.</p>') +
+      '<form class="inline-add" data-form="work">' +
+        '<input type="text" name="text" placeholder="교안 정리 항목 추가 (예: 2026년 교안만 남기기)" maxlength="60" required>' +
+        '<button type="submit" aria-label="추가">+</button>' +
+      '</form>';
+  }
+
   function workView() {
-    var all = pendSchedules().filter(function (s) { return isCat(s, 'lecture') || isCat(s, 'work'); });
+    /* 지난 강의·업무 일정은 종료일이 지나면 이 카드에서 뺍니다(일정·알림 달력에는 그대로 남아요).
+       2026-12-15 선정 님 말대로 12/9 이후 강의 일정이 없어 교안 정리가 메인으로 보이게 하려는 것입니다. */
+    var all = pendSchedules().filter(function (s) {
+      return (isCat(s, 'lecture') || isCat(s, 'work')) && daysUntil(s.endDate || s.date) >= 0;
+    });
     var list = all.filter(function (s) { return workFilter === 'all' || s.cat === workFilter; });
+    var wc = worksCount();
 
     var filters = [
       { key: 'all', label: '전체' },
@@ -547,21 +537,34 @@
     ];
 
     var emptyMsg = workFilter === 'work'
-      ? '업무 일정은 아직 없어요. 일정·알림 탭에서 구분을 ‘업무’로 골라 추가하면 여기에 모여요.'
-      : '다가오는 강의가 없어요. 일정·알림 탭에서 구분을 ‘강의’로 골라 추가해 보세요.';
+      ? '업무 일정은 아직 없어요. 일정·알림 탭 달력에서 구분을 ‘업무’로 골라 추가하면 여기에 모여요.'
+      : '지금은 잡힌 강의 일정이 없어요. 새 일정은 일정·알림 탭 달력에서 추가하면 여기에 모여요. (지난 강의는 달력에서 볼 수 있어요)';
 
-    return '<div class="tabs2">' +
-        filters.map(function (f) {
-          return '<button type="button" class="filter' + (workFilter === f.key ? ' is-active' : '') + '" data-act="filter" data-f="' + f.key + '">' + f.label + '</button>';
-        }).join('') +
-      '</div>' +
-      '<section class="card">' +
+    return '<section class="card prio-card is-next work-focus">' +
         '<div class="card-head">' +
-          '<span class="card-title">LECTURES · 강의 준비</span>' +
-          '<span class="card-hint">' + list.length + '개</span>' +
+          '<span class="card-title">WORK · 업무 할 일</span>' +
+          '<span class="card-hint">남은 ' + wc.left + '개</span>' +
         '</div>' +
-        (list.length ? '<div class="lec-grid">' + list.map(lecCard).join('') + '</div>' : '<p class="empty-line">' + esc(emptyMsg) + '</p>') +
-      '</section>';
+        prioHead('02', '📂', '컴퓨터 교안 정리', { text: '2순위', cls: 'is-next' }, wc.done + '/' + wc.total) +
+        '<p class="prio-sub">강의 일정이 없는 동안 챙기는 일 — 연도·기관·주제별로 교안을 정리해 둬요.</p>' +
+        digBar(wc.done, wc.total) +
+        worksChecks() +
+      '</section>' +
+
+      (all.length
+        ? '<div class="tabs2 work-filters">' +
+            filters.map(function (f) {
+              return '<button type="button" class="filter' + (workFilter === f.key ? ' is-active' : '') + '" data-act="filter" data-f="' + f.key + '">' + f.label + '</button>';
+            }).join('') +
+          '</div>' +
+          '<section class="card">' +
+            '<div class="card-head">' +
+              '<span class="card-title">LECTURES · 강의 준비</span>' +
+              '<span class="card-hint">' + list.length + '개</span>' +
+            '</div>' +
+            (list.length ? '<div class="lec-grid">' + list.map(lecCard).join('') + '</div>' : '<p class="empty-line">' + esc(emptyMsg) + '</p>') +
+          '</section>'
+        : '<p class="empty-line work-none">' + esc(emptyMsg) + '</p>');
   }
 
   /* ---------- 집·생활 화면 ---------- */
@@ -1502,257 +1505,50 @@
       '</form>';
   }
 
-  /* ---------- 🎬 오늘 클립 챌린지 카드 ---------- */
-  function clipRow(kind) {
-    var cfg = CLIP_KINDS[kind];
-    var n = clipWeek(weekKey())[kind];
-    var extra = cfg.max - cfg.base;
-    var tone = n >= cfg.max ? 'done' : (n >= cfg.base ? 'base' : 'todo');
-    var stateText = tone === 'done'
-      ? '주간 미션 + 추가혜택 완료'
-      : (tone === 'base'
-          ? cfg.base + '개 달성 · ' + (cfg.max - n) + '개 더 올리면 +2,000원'
-          : (cfg.base - n) + '개 더 올리면 2,000원');
-    var segs = '';
-    for (var i = 1; i <= cfg.max; i++) segs += '<i class="cs' + (i <= n ? ' on' : '') + '"></i>';
-
-    return '<div class="clip-row tone-' + tone + '">' +
-      '<div class="clip-top">' +
-        '<span class="clip-name">' + cfg.ico + ' ' + cfg.label + '</span>' +
-        '<span class="clip-num"><b>' + n + '</b> / ' + cfg.max + '</span>' +
-      '</div>' +
-      '<p class="clip-state">' + esc(stateText) + '</p>' +
-      '<div class="clip-bar">' + segs + '</div>' +
-      '<div class="clip-marks">' +
-        '<span class="clip-pill' + (n >= cfg.base ? ' on' : '') + '">기본 ' + cfg.base + '개 · 2,000원</span>' +
-        '<span class="clip-pill' + (n >= cfg.max ? ' on' : '') + '">추가 ' + extra + '개 · +2,000원</span>' +
-      '</div>' +
-      '<div class="clip-ctrl">' +
-        '<button type="button" class="clip-step" data-act="clip-step" data-kind="' + kind + '" data-step="-1" aria-label="' + cfg.label + ' 하나 줄이기">−</button>' +
-        '<span class="clip-count">' + n + '</span>' +
-        '<button type="button" class="clip-step plus" data-act="clip-step" data-kind="' + kind + '" data-step="1" aria-label="' + cfg.label + ' 하나 늘리기">+</button>' +
-      '</div>' +
-    '</div>';
-  }
-
-  function clipCard() {
-    var key = weekKey();
-    var w = clipWeek(key);
-    var nowPts = clipWeekPts(w);
-    var monthPts = clipMonthPts();
-    var r = weekRange(key);
-    var rangeText = (r.start.getMonth() + 1) + '/' + r.start.getDate() + ' (' + WEEK[r.start.getDay()] + ') ~ ' +
-      (r.end.getMonth() + 1) + '/' + r.end.getDate() + ' (' + WEEK[r.end.getDay()] + ')';
-
-    var hist = clipMonthKeys().slice().reverse().map(function (k) {
-      var ww = clipWeek(k);
-      var pts = clipWeekPts(ww);
-      return '<div class="clip-hist' + (k === key ? ' is-now' : '') + '">' +
-        '<span class="ch-when">' + esc(weekLabel(k)) + (k === key ? '<b>이번 주</b>' : '') + '</span>' +
-        '<span class="ch-num">🎬 ' + ww.video + ' · 📝 ' + ww.post + '</span>' +
-        '<span class="ch-pts">' + (pts ? won(pts) : '–') + '</span>' +
-        (ww.memo ? '<p class="ch-memo">' + esc(ww.memo) + '</p>' : '') +
+  /* ---------- 💻 디지털 화면 (2026-12-15) ----------
+     선정 님이 정한 두 가지만 둡니다: 1순위 휴대폰 사진 & 영상 정리 · 2순위 BTS · 진 유튜브 쇼츠.
+     "나머지는 내가 시작할 때 그냥 하는 게 좋고"라 해 클립·쿠파스·노마드 카드는 뺐습니다. */
+  function prioHead(no, ico, title, badge, hint) {
+    return '<div class="prio-head">' +
+        '<span class="prio-no">' + no + '</span>' +
+        '<span class="prio-ico">' + ico + '</span>' +
+        '<span class="prio-title">' + esc(title) + '</span>' +
+        (badge ? '<span class="prio-badge ' + badge.cls + '">' + esc(badge.text) + '</span>' : '') +
+        (hint ? '<span class="card-hint prio-hint">' + esc(hint) + '</span>' : '') +
       '</div>';
-    }).join('');
-
-    return '<section class="card clip-card">' +
-      '<div class="card-head">' +
-        '<span class="card-title">CLIP · 오늘 클립 챌린지</span>' +
-        '<span class="card-hint">월 최대 2.4만원</span>' +
-      '</div>' +
-      '<div class="clip-guide">' +
-        '<p class="cg-a">주간 미션 + 추가혜택 완료 시</p>' +
-        '<p class="cg-b">ⓝ pay 포인트 <b>월 최대 2.4만원</b></p>' +
-        '<p class="cg-c">익월 말 지급 · 주차별 예산 소진 주의</p>' +
-      '</div>' +
-      '<div class="clip-week">' +
-        '<span class="cw-label">이번 주 <b>' + esc(rangeText) + '</b></span>' +
-        '<button type="button" class="clip-reset" data-act="clip-reset">🔄 새 주 시작(초기화)</button>' +
-      '</div>' +
-      clipRow('video') +
-      clipRow('post') +
-      '<div class="clip-total">' +
-        '<span>이번 주 <b>' + won(nowPts) + '</b> / ' + won(CLIP_WEEK_MAX_PTS) + '</span>' +
-        '<span>이번 달 누적 <b>' + won(monthPts) + '</b></span>' +
-      '</div>' +
-      '<p class="clip-sec">이번 달 주차 기록</p>' +
-      (hist || '<p class="empty-line">아직 기록이 없어요. 개수를 올리면 주차별로 남아요.</p>') +
-      '<form class="inline-add" data-form="clip-memo">' +
-        '<input type="text" name="memo" placeholder="이번 주 메모 (선택 · 예: 게시물만 채움)" maxlength="60" value="' + esc(w.memo) + '">' +
-        '<button type="submit" aria-label="메모 저장">💾</button>' +
-      '</form>' +
-      '<p class="clip-foot">네이버 앱의 주차(일~토) 기준 · 올린 개수를 직접 세어 +/- 로 맞춰 주세요</p>' +
-    '</section>';
-  }
-
-  /* ---------- 🧵 스레드 다이어트 쿠파스 카드 ---------- */
-  function coupasCard() {
-    var today = todayStr();
-    var d = coupasDay(today);
-    var done = d.filter(Boolean).length;
-
-    var rows = COUPAS_SLOTS.map(function (s, i) {
-      return '<li class="' + (d[i] ? 'is-done' : '') + '">' +
-        '<button type="button" class="check sm" data-act="coupas-toggle" data-i="' + i + '" aria-label="' + esc(s.name) + ' 게시 완료 체크">✓</button>' +
-        '<span class="cp-time">' + s.time + '</span>' +
-        '<span class="cp-name">' + s.ico + ' ' + esc(s.name) + '</span>' +
-        '<span class="cp-tag' + (d[i] ? ' done' : '') + '">' + (d[i] ? '게시 완료' : '확인 후 게시') + '</span>' +
-      '</li>';
-    }).join('');
-
-    var strip = '';
-    for (var k = 6; k >= 0; k--) {
-      var dd = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() - k);
-      var kk = ymd(dd);
-      var arr = coupasDay(kk);
-      strip += '<div class="cp-day' + (kk === today ? ' is-today' : '') + (arr.filter(Boolean).length === arr.length ? ' is-full' : '') + '">' +
-        '<span class="cp-w">' + WEEK[dd.getDay()] + '</span>' +
-        '<span class="cp-dots">' + arr.map(function (v) { return '<i class="' + (v ? 'on' : '') + '"></i>'; }).join('') + '</span>' +
-      '</div>';
-    }
-
-    return '<section class="card coupas-card">' +
-      '<div class="card-head">' +
-        '<span class="card-title">THREAD · 다이어트 쿠파스</span>' +
-        '<span class="card-hint">오늘 ' + done + '/' + COUPAS_SLOTS.length + '</span>' +
-      '</div>' +
-      '<p class="dig-sub">하루 3번 · 초안·단축링크 확인 후 게시 · 대가성 문구 포함</p>' +
-      '<p class="cp-topic">주제 · 식단·간식 · 운동기구 · 미용·보조</p>' +
-      '<ul class="cp-list">' + rows + '</ul>' +
-      '<div class="cp-week">' + strip + '</div>' +
-      '<p class="cp-foot">날짜가 바뀌면 오늘 체크가 새로 시작돼요</p>' +
-    '</section>';
   }
 
   function digitalView() {
-    var y = state.digital.youtube;
-    var log = y.log.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
-    var last = log[0] ? log[0].date : '';
-    var gap = uploadGap(log);
-    var goal = y.goal || '';
-    var goalTitle = goal ? ('다음 업로드 ' + dateShort(goal)) : '다음 업로드 목표일을 정해 두세요';
-    var goalSub = last ? ('지난 업로드 ' + dateShort(last)) : '업로드를 기록하면 간격을 함께 볼 수 있어요';
-    if (gap) goalSub += ' · ' + gap;
+    var ph = digCount('photos');
+    var sh = digCount('shorts');
+    var ideas = digListAt('shortsIdeas');
 
-    var yc = digCount('youtube.checklist');
-    var np = digCount('nomad.prep');
-    var npl = digCount('nomad.pipeline');
-    var nw = digCount('nomad.workspace');
-    var nomadDone = np.done + npl.done + nw.done;
-    var nomadTotal = np.total + npl.total + nw.total;
-
-    return '<div class="dig-top">' + clipCard() + coupasCard() + '</div>' +
-      '<div class="split">' +
-      '<div class="stack">' +
-        '<section class="card dig-card">' +
+    return '<div class="dig-focus">' +
+        '<section class="card prio-card is-urgent">' +
           '<div class="card-head">' +
-            '<span class="card-title">YOUTUBE · 업로드 관리</span>' +
-            '<span class="card-hint">' + (goal ? esc(dateShort(goal)) + ' 목표' : '목표일 미정') + '</span>' +
+            '<span class="card-title">DIGITAL · 디지털</span>' +
+            '<span class="card-hint">남은 ' + ph.left + '개</span>' +
           '</div>' +
-          '<div class="dig-hero">' +
-            '<div class="dig-big' + (goal ? '' : ' soft') + '">' + (goal ? esc(ddayText(goal)) : '미정') + '</div>' +
-            '<div class="dig-info">' +
-              '<p class="dig-title">' + esc(goalTitle) + '</p>' +
-              '<p class="dig-sub">' + esc(goalSub) + '</p>' +
-            '</div>' +
-            '<span class="dig-ico">🎬</span>' +
-          '</div>' +
-          '<form class="addform" data-form="dig-goal">' +
-            '<div class="addform-row">' +
-              '<input type="date" name="goal" value="' + esc(goal) + '" required aria-label="다음 업로드 목표일">' +
-              '<button type="submit" class="btn-add">목표일 저장</button>' +
-            '</div>' +
-          '</form>' +
-          '<p class="dig-sub">팬튜브 · 취미 채널 — 수익화 목표는 두지 않아요</p>' +
+          prioHead('01', '📸', '휴대폰 사진 & 영상 정리', { text: '시급', cls: 'is-urgent' }, ph.done + '/' + ph.total) +
+          '<p class="prio-sub">먼저 비울 것부터 — 사진·영상만 정리해도 저장공간이 크게 비어요.</p>' +
+          digBar(ph.done, ph.total) +
+          digChecks('photos', '정리할 일 추가 (예: 카톡 받은 사진 지우기)') +
         '</section>' +
 
-        '<section class="card">' +
+        '<section class="card prio-card is-next">' +
           '<div class="card-head">' +
-            '<span class="card-title">UPLOAD · 올리기 전 체크</span>' +
-            '<span class="card-hint">' + yc.done + '/' + yc.total + '</span>' +
+            '<span class="card-title">SHORTS · 유튜브 쇼츠</span>' +
+            '<span class="card-hint">남은 ' + sh.left + '개</span>' +
           '</div>' +
-          digChecks('youtube.checklist', '준비 항목 추가 (예: 자막 검수)') +
+          prioHead('02', '🎬', 'BTS · 진 유튜브 쇼츠 올리기', { text: '2순위', cls: 'is-next' }, sh.done + '/' + sh.total) +
+          '<p class="prio-sub">정리를 마치면 모아 둔 BTS · 진 영상으로 쇼츠를 올려요.</p>' +
+          digBar(sh.done, sh.total) +
+          digChecks('shorts', '올릴 일 추가 (예: 12월 무대 직캠 올리기)') +
+          '<p class="prio-sec">🎥 쇼츠 아이디어 · 영상 메모</p>' +
+          digNotes('shortsIdeas', '아이디어 · 올릴 영상 메모 추가', '떠오른 쇼츠 아이디어를 여기에 적어 두세요.') +
+          '<p class="prio-foot">' + (ideas.length ? ideas.length + '개 적어 둠 · ' : '') + '지금은 이 두 가지만, 나머지는 시작할 때 하나씩</p>' +
         '</section>' +
-
-        '<section class="card">' +
-          '<div class="card-head">' +
-            '<span class="card-title">LOG · 업로드 기록</span>' +
-            '<span class="card-hint">' + log.length + '개</span>' +
-          '</div>' +
-          (log.length
-            ? log.map(function (it) {
-                return '<div class="mini-row">' +
-                  '<span class="mini-time">' + esc(dot(it.date)) + '</span>' +
-                  '<span class="mini-title">' + esc(it.title) + '</span>' +
-                  '<button type="button" class="del" data-act="del-dig" data-list="youtube.log" data-id="' +
-                    esc(it.id) + '" aria-label="삭제">✕</button>' +
-                '</div>';
-              }).join('')
-            : '<p class="empty-line">올린 영상을 기록해 두면 다음 업로드 간격을 함께 보여 드려요.</p>') +
-          '<form class="addform" data-form="dig-log">' +
-            '<div class="addform-row">' +
-              '<input type="date" name="date" value="' + todayStr() + '" required aria-label="업로드 날짜">' +
-            '</div>' +
-            '<div class="addform-row">' +
-              '<input type="text" name="title" placeholder="영상 제목 (예: 12월 브이로그)" maxlength="60" required>' +
-              '<button type="submit" class="btn-add">기록</button>' +
-            '</div>' +
-          '</form>' +
-        '</section>' +
-
-        '<section class="card">' +
-          '<div class="card-head">' +
-            '<span class="card-title">IDEA · 영상 아이디어 · 쇼츠 메모</span>' +
-            '<span class="card-hint">' + digListAt('youtube.ideas').length + '개</span>' +
-          '</div>' +
-          digNotes('youtube.ideas', '아이디어 · 쇼츠 메모 추가', '아이디어가 떠오르면 여기에 적어 두세요.') +
-        '</section>' +
-      '</div>' +
-
-      '<div class="stack">' +
-        '<section class="card dig-card">' +
-          '<div class="card-head">' +
-            '<span class="card-title">NOMAD · 디지털 노마드</span>' +
-            '<span class="card-hint">준비 ' + nomadDone + '/' + nomadTotal + '</span>' +
-          '</div>' +
-          digBar(nomadDone, nomadTotal) +
-          '<p class="dig-sub">일하는 곳이 어디든 이어지는 하루 — 준비 · 콘텐츠 · 환경을 나눠서 챙겨요.</p>' +
-        '</section>' +
-
-        '<section class="card">' +
-          '<div class="card-head">' +
-            '<span class="card-title">PREP · 노마드 준비</span>' +
-            '<span class="card-hint">' + np.done + '/' + np.total + '</span>' +
-          '</div>' +
-          digChecks('nomad.prep', '준비할 일 추가 (예: 비자 서류)') +
-        '</section>' +
-
-        '<section class="card">' +
-          '<div class="card-head">' +
-            '<span class="card-title">PIPELINE · 수익화 시작</span>' +
-            '<span class="card-hint">' + npl.done + '/' + npl.total + '</span>' +
-          '</div>' +
-          '<p class="dig-sub">유튜브는 팬튜브 · 수익화는 쿠파스 루틴과 오늘 클립 챌린지로 시작해요</p>' +
-          digChecks('nomad.pipeline', '수익화 · 콘텐츠 할 일 추가') +
-        '</section>' +
-
-        '<section class="card">' +
-          '<div class="card-head">' +
-            '<span class="card-title">SETUP · 원격 작업 환경</span>' +
-            '<span class="card-hint">' + nw.done + '/' + nw.total + '</span>' +
-          '</div>' +
-          digChecks('nomad.workspace', '작업 환경 항목 추가 (예: VPN)') +
-        '</section>' +
-
-        '<section class="card">' +
-          '<div class="card-head">' +
-            '<span class="card-title">MEMO · 노마드 메모</span>' +
-            '<span class="card-hint">' + digListAt('nomad.memos').length + '개</span>' +
-          '</div>' +
-          digNotes('nomad.memos', '노마드 메모 추가', '가보고 싶은 도시, 원격 일감, 일정 아이디어를 적어 두세요.') +
-        '</section>' +
-      '</div>' +
-    '</div>';
+      '</div>';
   }
 
   /* ---------- 그리기 ---------- */
@@ -1848,7 +1644,14 @@
 
       if (act === 'go') { setTab(t.getAttribute('data-tab')); return; }
       if (act === 'filter') { workFilter = t.getAttribute('data-f'); render(); return; }
-      if (act === 'sched-range') { schedRange = t.getAttribute('data-r') === 'all' ? 'all' : 'month'; render(); return; }
+      if (act === 'cal-prev') { shiftMonth(-1); render(); return; }
+      if (act === 'cal-next') { shiftMonth(1); render(); return; }
+      if (act === 'cal-today') { calMonth = todayStr().slice(0, 7); calPick = todayStr(); render(); return; }
+      if (act === 'cal-pick') {
+        var pick = t.getAttribute('data-date');
+        if (pick) { calPick = pick; calMonth = pick.slice(0, 7); render(); }
+        return;
+      }
       if (act === 'lock') { if (window.SOLock) window.SOLock.lock(); return; }
       if (act === 'copy-transit') { copyTransitMessage(t); return; }
       if (act === 'copy-text') { copyTextValue(t); return; }
@@ -1882,6 +1685,12 @@
           });
           break;
         }
+        case 'toggle-work':
+          s = find(state.works || [], id); if (s) s.done = !s.done;
+          break;
+        case 'del-work':
+          state.works = (state.works || []).filter(function (x) { return x.id !== id; });
+          break;
         case 'toggle-chore':
           s = find(state.chores, id); if (s) s.done = !s.done;
           break;
@@ -1911,35 +1720,6 @@
         case 'toggle-dig': {
           var digItems = digListAt(t.getAttribute('data-list'));
           s = find(digItems, id); if (s) s.done = !s.done;
-          break;
-        }
-        case 'clip-step': {
-          var kind = t.getAttribute('data-kind');
-          var cfg = CLIP_KINDS[kind];
-          if (!cfg) return;
-          var wk = clipWeek(weekKey());
-          var step = Math.round(+t.getAttribute('data-step')) || 0;
-          var next = clipCount(wk[kind]) + step;
-          wk[kind] = next < 0 ? 0 : (next > cfg.max ? cfg.max : next);
-          break;
-        }
-        case 'clip-reset': {
-          if (!window.confirm('이번 주 동영상·게시물 개수를 0으로 초기화할까요?\n지난 주 기록은 그대로 남아요.')) {
-            e.preventDefault();
-            return;
-          }
-          var w0 = clipWeek(weekKey());
-          w0.video = 0;
-          w0.post = 0;
-          break;
-        }
-        case 'coupas-toggle': {
-          var slot = Math.round(+t.getAttribute('data-i'));
-          if (!(slot >= 0 && slot < COUPAS_SLOTS.length)) return;
-          var todayKey = todayStr();
-          var boxes = coupasDay(todayKey);
-          boxes[slot] = !boxes[slot];
-          coupasStore().days[todayKey] = boxes;
           break;
         }
         case 'toggle-kbs': {
@@ -1983,9 +1763,13 @@
       var title = String(fd.get('title') || '').trim();
       if (!title) return;
       var time = String(fd.get('time') || '');
+      var schedDate = String(fd.get('date') || calPick || todayStr());
+      /* 추가한 날짜로 달력과 아래 목록을 바로 맞춥니다. */
+      calPick = schedDate;
+      calMonth = schedDate.slice(0, 7);
       state.schedules.push({
         id: uid('s'),
-        date: String(fd.get('date') || todayStr()),
+        date: schedDate,
         time: time,
         allDay: !time,
         title: title,
@@ -2037,25 +1821,18 @@
       var noteText = String(fd.get('text') || '').trim();
       if (!noteText) return;
       digListAt(form.getAttribute('data-list')).unshift({ id: uid('d'), text: noteText });
-    } else if (kind === 'dig-goal') {
-      state.digital.youtube.goal = String(fd.get('goal') || '').trim();
-    } else if (kind === 'clip-memo') {
-      clipWeek(weekKey()).memo = String(fd.get('memo') || '').trim().slice(0, 60);
-    } else if (kind === 'dig-log') {
-      var logTitle = String(fd.get('title') || '').trim();
-      if (!logTitle) return;
-      state.digital.youtube.log.push({
-        id: uid('d'),
-        date: String(fd.get('date') || todayStr()),
-        title: logTitle
-      });
+    } else if (kind === 'work') {
+      var wText = String(fd.get('text') || '').trim();
+      if (!wText) return;
+      if (!Array.isArray(state.works)) state.works = [];
+      state.works.push({ id: uid('cw'), text: wText, done: false });
     }
     render();
     form.reset();
     if (kind === 'sched' || kind === 'rem' || kind === 'memo') {
-      // 날짜 기본값을 오늘로 되돌립니다
+      // 날짜 기본값을 고른 날로 되돌립니다 (일정은 달력에서 고른 날짜)
       var d = form.querySelector('input[name="date"], input[name="due"]');
-      if (d) d.value = todayStr();
+      if (d) d.value = kind === 'sched' ? calPick : todayStr();
     }
   });
 
@@ -2072,10 +1849,11 @@
 
   document.addEventListener('DOMContentLoaded', render);
 
-  /* 날짜가 바뀐 뒤에 앱을 다시 열면 오늘 체크(쿠파스 · KBS 공부)가 새 날짜로 시작되게 합니다. */
+  /* 날짜가 바뀌 뒤에 앱을 다시 열면 오늘 체크(KBS 공부)와 달력의 '오늘' 표시가 새 날짜로 바뀝게 합니다. */
   var renderedDay = todayStr();
   function refreshIfNewDay() {
     if (todayStr() === renderedDay) return;
+    if (calPick === renderedDay) { calPick = todayStr(); calMonth = todayStr().slice(0, 7); }
     render();
   }
   document.addEventListener('visibilitychange', function () {

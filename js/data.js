@@ -42,6 +42,17 @@ window.SOSeed = {
     { id: 'k5', child: '나은', text: '종업식 1/5 준비물 확인', done: false }
   ],
 
+  /* 🎤 강의·업무 — 강의 일정이 없는 동안 챙기는 업무 할 일 (2026-12-15 추가)
+     선정 님이 "1순위 휴대폰 사진&영상정리 / 2순위 컴퓨터 교안정리"라고 해서
+     '컴퓨터 교안 정리'를 강의·업무 탭의 메인 업무 카드로 넣었습니다.
+     체크·항목 추가·삭제한 내용은 이 기기에 저장됩니다. */
+  works: [
+    { id: 'cw1', text: '연도 · 기관 · 주제별로 교안 폴더 나누기', done: false },
+    { id: 'cw2', text: '안 쓰는 구버전 교안 비우기', done: false },
+    { id: 'cw3', text: '최신 교안 · 자료 백업 (USB · 클라우드)', done: false },
+    { id: 'cw4', text: '다시 쓸 교안 골라 두기 (기관별 최종본)', done: false }
+  ],
+
   chores: [
     { id: 'c1', text: '남편생일(12/11) 선물 미리 보기', done: false },
     { id: 'c2', text: '납골당 방문 준비 (12/16 · 엄마와)', done: false },
@@ -76,57 +87,30 @@ window.SOSeed = {
     }
   },
 
-  /* 💻 디지털 — 유튜브 업로드 관리 · 디지털 노마드 (2026-11-30 추가)
-     실제 채널 정보나 통계는 넣지 않습니다. 직접 적는 체크리스트·기록·메모만 둡니다. */
+  /* 💻 디지털 — 2026-12-15 선정 님이 정한 두 가지만 남겼습니다.
+     1순위 휴대폰 사진 & 영상 정리 · 2순위 BTS · 진 유튜브 쇼츠 올리기.
+     "나머지는 내가 시작할 때 그냥 하는 게 좋고"라 해서 클립 챌린지 · 쿠파스 ·
+     디지털 노마드 · 유튜브 목표일 카드는 화면에서 뺐습니다(기기에 저장된 옛 값은 지우지 않음). */
   digital: {
-    youtube: {
-      goal: '',            /* 다음 업로드 목표일 (YYYY-MM-DD) */
-      log: [],             /* 업로드 기록 { id, date, title } */
-      checklist: [
-        { id: 'y1', text: '기획 · 대본 (주제, 한 줄 후킹)', done: false },
-        { id: 'y2', text: '촬영 (조명 · 마이크 · 배경)', done: false },
-        { id: 'y3', text: '편집 (컷 · 자막 · BGM)', done: false },
-        { id: 'y4', text: '썸네일 · 제목 · 설명 · 태그', done: false },
-        { id: 'y5', text: '업로드 · 고정 댓글 · 커뮤니티 공지', done: false }
-      ],
-      ideas: []
-    },
-    nomad: {
-      prep: [
-        { id: 'n1', text: '여권 유효기간 · 비자/체류 조건 확인', done: false },
-        { id: 'n2', text: '노트북 · 마이크 · 카메라 장비 점검', done: false },
-        { id: 'n3', text: '해외 결제 카드 · 정산 계좌 준비', done: false },
-        { id: 'n4', text: '여행자보험 · 건강 준비', done: false },
-        { id: 'n5', text: '장기 체류 숙소 · 코워킹 후보 정리', done: false }
-      ],
-      pipeline: [
-        { id: 'p5', text: '쿠파스 루틴 자리잡기 (스레드 다이어트 · 하루 3회)', done: false },
-        { id: 'p6', text: '네이버 오늘 클립 챌린지 주간 미션 채우기 (동영상 3+2 · 게시물 5+4)', done: false },
-        { id: 'p2', text: '콘텐츠 캘린더 (월 몇 편 올릴지 정하기)', done: false },
-        { id: 'p3', text: '강의 · 컨설팅 문의 받을 창구 만들기', done: false },
-        { id: 'p4', text: '디지털 상품(전자책 · 템플릿) 후보 정하기', done: false }
-      ],
-      workspace: [
-        { id: 'w1', text: '화상회의 툴 · 계정 정리 (Zoom · Meet)', done: false },
-        { id: 'w2', text: '클라우드 백업 · 파일 정리 규칙', done: false },
-        { id: 'w3', text: '시간대 맞춘 강의 · 미팅 일정 규칙', done: false },
-        { id: 'w4', text: '인터넷 · 유심/eSIM · 백업 회선', done: false }
-      ],
-      memos: []
-    },
+    /* 📸 1순위 · 휴대폰 사진 & 영상 정리 */
+    photos: [
+      { id: 'ph1', text: '용량 큰 동영상부터 비우기 (1GB 넘는 것)', done: false },
+      { id: 'ph2', text: '스크린샷 · 중복 사진 정리', done: false },
+      { id: 'ph3', text: 'BTS · 진 사진과 영상 한 폴더로 모으기', done: false },
+      { id: 'ph4', text: '가족 사진 · 영상 골라 클라우드 백업', done: false },
+      { id: 'ph5', text: '휴대폰 저장공간 20% 이상 비우기', done: false }
+    ],
 
-    /* 🎬 네이버 오늘 클립 챌린지 (2026-12-01 추가)
-       네이버 앱에서 확인한 이번 주 동영상·게시물 개수를 직접 올리고 내립니다.
-       weeks 키는 그 주의 일요일 날짜(YYYY-MM-DD)입니다. weeks: { '2026-11-29': { video: 2, post: 4, memo: '' } } */
-    clip: {
-      weeks: {}
-    },
+    /* 🎬 2순위 · BTS · 진 유튜브 쇼츠 올리기 — 사진·영상 정리를 마친 뒤 이어서 */
+    shorts: [
+      { id: 'sh1', text: '올릴 영상 고르기 (BTS · 진 무대 · 직캠)', done: false },
+      { id: 'sh2', text: '세로로 자르고 자막 · 음악 넣기', done: false },
+      { id: 'sh3', text: '제목 · 해시태그 정해 두기', done: false },
+      { id: 'sh4', text: '유튜브 쇼츠에 올리기', done: false }
+    ],
 
-    /* 🧵 스레드 다이어트 쿠파스 (2026-12-01 추가)
-       날짜별 3회(09:00 · 13:30 · 20:00) 체크. days: { '2026-12-01': [true, false, false] } */
-    coupas: {
-      days: {}
-    }
+    /* 쇼츠 아이디어 · 올릴 영상 메모 (체크 없이 적어 두는 목록) */
+    shortsIdeas: []
   },
 
   /* 🇯🇵 일본 콘서트 티켓팅 플래너 체크 상태 (2026-12-14 추가)
