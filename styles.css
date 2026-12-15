@@ -1638,6 +1638,84 @@ html.is-locked .app { display: none; }
 .pi.pnk { background: #FBE3F0; }
 .c-pink { background: #E8619B; }
 
+/* ---------- 📅 일정·알림 달력 (2026-12-15) ---------- */
+.cal-bar { display: flex; align-items: center; gap: 8px; margin: 2px 0 12px; }
+.cal-nav {
+  flex: 0 0 auto;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+  color: #7A6A50;
+  font-size: 17px; font-weight: 900; line-height: 1;
+  padding: 0;
+}
+.cal-nav:active { transform: scale(0.94); }
+.cal-now { font-size: 15.5px; font-weight: 900; letter-spacing: -0.03em; color: #3B4A5A; }
+.cal-today {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  background: #FBF6EA;
+  color: #8A6A2E;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 11.5px; font-weight: 800;
+}
+.cal-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; }
+.cal-week span { text-align: center; font-size: 10.5px; font-weight: 800; color: #B0A490; }
+.cal-week span:first-child { color: #C49185; }
+.cal-week span:last-child { color: #8FA3BF; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-cell {
+  position: relative;
+  min-height: 46px;
+  padding: 5px 0 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #FBF7EF;
+  color: #5C5346;
+  font-weight: 800;
+}
+.cal-cell.is-blank { background: transparent; }
+.cal-cell .cal-day { font-size: 12.5px; line-height: 1; }
+.cal-cell.has { background: #fff; border-color: #EDE3D2; box-shadow: 0 2px 6px rgba(150, 130, 100, 0.07); }
+.cal-cell.is-today .cal-day { color: #B4402C; }
+.cal-cell.is-today { border-color: #EBC4B6; }
+.cal-cell.is-sel { background: #FDF1E4; border-color: #E2BC97; box-shadow: 0 4px 12px rgba(180, 130, 80, 0.18); }
+.cal-dots { display: flex; align-items: center; gap: 2px; height: 5px; }
+.cal-dot { display: block; width: 5px; height: 5px; border-radius: 50%; }
+.cal-dot.dot-lecture { background: #8B7BD8; }
+.cal-dot.dot-work { background: #D99B43; }
+.cal-dot.dot-family { background: #E08A6E; }
+.cal-dot.dot-personal { background: #6BA383; }
+.cal-dot.dot-travel { background: #4FA6B3; }
+.cal-n { position: absolute; top: 3px; right: 5px; font-size: 8.5px; font-weight: 900; color: #B3A794; }
+.cal-sel { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--line); }
+.cal-sel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.cal-sel-date { font-size: 13.5px; font-weight: 900; color: #3B4A5A; letter-spacing: -0.02em; }
+.cal-sel-n { font-size: 11px; font-weight: 800; color: #B3A794; white-space: nowrap; }
+
+/* ---------- 우선순위 카드 (디지털 · 강의·업무, 2026-12-15) ---------- */
+.dig-focus { display: grid; gap: 16px; }
+.prio-card.is-urgent { background: linear-gradient(165deg, #FFFCF7 0%, #FDF3E8 62%, #FBEBD8 100%); border-color: #F0E0CB; }
+.prio-card.is-next { background: linear-gradient(165deg, #FCFDFF 0%, #F1F6FD 62%, #E7F0FB 100%); border-color: #DCE7F4; }
+.prio-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 8px 0 0; }
+.prio-no { font-size: 10.5px; font-weight: 900; letter-spacing: 0.06em; color: #B3A794; }
+.prio-ico { font-size: 16px; line-height: 1; }
+.prio-title { font-size: 15px; font-weight: 900; letter-spacing: -0.03em; color: #2F4055; }
+.prio-badge { font-size: 10px; font-weight: 900; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.prio-badge.is-urgent { background: #FBDCD3; color: #AF3A25; }
+.prio-badge.is-next { background: #E5E9F6; color: #4C5E92; }
+.prio-hint { margin-left: auto; }
+.prio-sub { margin: 7px 0 9px; font-size: 12px; font-weight: 700; color: #8A8478; line-height: 1.55; word-break: keep-all; }
+.prio-sec { margin: 14px 0 0; font-size: 11.5px; font-weight: 900; color: #7E8FA3; letter-spacing: -0.01em; }
+.prio-foot { margin: 12px 2px 0; font-size: 11px; font-weight: 700; color: #B3A794; line-height: 1.5; }
+.work-focus { margin-bottom: 16px; }
+.work-filters { margin-top: 2px; }
+.work-none { margin-top: 6px; }
+
 /* ---------- 태블릿 / 넓은 화면 ---------- */
 @media (min-width: 720px) {
   .app { padding: 28px 28px 52px; }
@@ -1651,6 +1729,10 @@ html.is-locked .app { display: none; }
   .part-btn { padding: 13px 14px; font-size: 14.5px; }
   .split { grid-template-columns: 1.18fr 0.82fr; align-items: start; gap: 18px; }
   .dig-top { grid-template-columns: 1.12fr 0.88fr; align-items: start; gap: 18px; }
+  .dig-focus { grid-template-columns: 1fr 1fr; align-items: start; gap: 18px; }
+  .cal-cell { min-height: 56px; }
+  .cal-cell .cal-day { font-size: 13.5px; }
+  .cal-grid, .cal-week { gap: 5px; }
   .lec-grid { grid-template-columns: 1fr 1fr; }
   .pin { font-size: 13px; padding: 8px 13px 8px 10px; }
   .pin-ico { font-size: 14px; }
