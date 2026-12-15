@@ -320,6 +320,146 @@
     { id: 'computer-lesson-works-2026-12-15', run: addComputerLessonWorks }
   ];
 
+  /* ---------- 📅 Google 캘린더 자동 동기화 (2026-12-15) --------------------------
+     Google 캘린더(suniquekim84@gmail.com)의 향후 90일 일정이 30분마다 Supabase
+     `jjini_sync` id=3 의 payload.schedules 로 들어옵니다. 선정 비서실은 그것을 읽어
+     이 기기의 일정과 합칩니다.
+
+     - 이 기기에서만 있던 일정(id 가 gcal_ 로 시작하지 않음)은 그대로 둡니다.
+     - 캘린더와 같은 날·같은 일정인 기본 시드(s01…)는 두 번 보이지 않도록 캘린더 쪽만 남깁니다.
+     - 캘린더 일정의 완료 체크(done)는 id 로 이어 받습니다.
+     - 앱에서 캘린더 일정을 지우면 deletedGcalIds 에 적어 다음 동기화에도 살아나지 않게 합니다.
+     - 캘린더에서 사라진 일정(오늘 이후)은 이 기기에서도 정리합니다. */
+  var GCAL_API = 'https://gaqsgvdjbmgfghrttrzf.supabase.co/rest/v1/jjini_sync?id=eq.3&select=payload';
+  var GCAL_KEY = 'sb_publishable_KS3QMiC54JEt0Z5XhM4i6Q_hivc84M5';
+  var GCAL_PREFIX = 'gcal_';
+  var SEED_ID = /^s\d+$/;
+
+  function isGcal(it) { return !!it && String(it.id || '').indexOf(GCAL_PREFIX) === 0; }
+
+  function flatTitle(t) {
+    return String(t || '').toLowerCase().replace(/[\s()\[\]{}·・,.;:\-–—_~!*'"“”]/g, '');
+  }
+
+  function titleTokens(t) {
+    return String(t || '').toLowerCase().split(/\s+/).map(function (w) {
+      return w.replace(/[()\[\]{}·・,.;:\-–—_~!*'"“”]/g, '');
+    }).filter(function (w) { return w.length >= 2; });
+  }
+
+  /* 같은 날 같은 일정인지 — 제목을 붙여 비교하고, 낱말 하나(예: '나은', '납골당')가 같으면 같은 일정으로 봅니다. */
+  function sameEvent(a, b) {
+    if (!a || !b) return false;
+    if (String(a.date || '') !== String(b.date || '')) return false;
+    var x = flatTitle(a.title), y = flatTitle(b.title);
+    if (!x || !y) return false;
+    if (x === y) return true;
+    var s = x.length <= y.length ? x : y;
+    var l = x.length <= y.length ? y : x;
+    if (s.length >= 4 && l.indexOf(s) !== -1) return true;
+    var ty = titleTokens(b.title);
+    return titleTokens(a.title).some(function (w) { return ty.indexOf(w) !== -1; });
+  }
+
+  function ymdLocal(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+
+  /* 일정 목록의 지문 — 순서·키 순서에 흔들리지 않게 해서, 바뀐 게 없으면 화면을 다시 그리지 않습니다. */
+  function schedSig(list) {
+    return list.map(function (s) {
+      return [s.id, s.date || '', s.endDate || '', s.allDay ? 1 : 0, s.time || '',
+        s.title || '', s.short || '', s.cat || '', s.done ? 1 : 0].join('|');
+    }).sort().join('\n');
+  }
+
+  function mergeGcal(state, remote) {
+    var list = Array.isArray(state.schedules) ? state.schedules : [];
+    var deleted = Array.isArray(state.deletedGcalIds) ? state.deletedGcalIds : [];
+    var carryDone = {};
+    var kept = [];
+
+    list.forEach(function (s) {
+      if (!s) return;
+      if (isGcal(s)) return;                 /* 캘린더 일정은 아래에서 새 목록으로 다시 넣습니다 */
+      if (SEED_ID.test(String(s.id || ''))) {
+        var dup = null;
+        for (var i = 0; i < remote.length; i++) {
+          if (remote[i] && sameEvent(s, remote[i])) { dup = remote[i]; break; }
+        }
+        if (dup) {                            /* 기본 시드는 캘린더 쪽만 남깁니다 */
+          if (s.done) carryDone[dup.id] = true;
+          return;
+        }
+      }
+      kept.push(s);
+    });
+
+    var prev = {};
+    list.forEach(function (s) { if (isGcal(s)) prev[s.id] = s; });
+
+    var today = ymdLocal(new Date());
+    var remoteIds = {};
+    remote.forEach(function (r) { if (r && r.id) remoteIds[r.id] = 1; });
+
+    remote.forEach(function (r) {
+      if (!r || !r.id) return;
+      if (deleted.indexOf(r.id) !== -1) return;      /* 앱에서 지운 일정 */
+      var item = clone(r);
+      var old = prev[r.id];
+      if (old && old.done) item.done = true;
+      else if (!old && carryDone[r.id]) item.done = true;
+      kept.push(item);
+    });
+
+    /* 캘린더에서 사라진 일정은 오늘 이후 날짜면 이 기기에서도 정리하고,
+       이미 지난 날짜의 기록은 달력에 남깁니다. */
+    list.forEach(function (s) {
+      if (!isGcal(s) || remoteIds[s.id]) return;
+      if ((s.endDate || s.date || today) >= today) return;
+      kept.push(s);
+    });
+
+    var changed = schedSig(kept) !== schedSig(list);
+    if (changed) state.schedules = kept;
+    return changed;
+  }
+
+  /* 이 기기에서 캘린더 일정을 지울 때 — 다음 동기화에서 다시 살아나지 않게 id 를 남겨 둡니다. */
+  function forgetGcal(id, state) {
+    if (!isGcal({ id: id })) return false;
+    if (!Array.isArray(state.deletedGcalIds)) state.deletedGcalIds = [];
+    if (state.deletedGcalIds.indexOf(id) === -1) state.deletedGcalIds.push(id);
+    return true;
+  }
+
+  function loadGcal() {
+    if (!window.fetch) return Promise.reject(new Error('fetch 없음'));
+    return window.fetch(GCAL_API, {
+      headers: { apikey: GCAL_KEY, Authorization: 'Bearer ' + GCAL_KEY },
+      cache: 'no-store'
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (rows) {
+      if (!Array.isArray(rows) || !rows.length) throw new Error('응답 없음');
+      var payload = rows[0] && rows[0].payload;
+      if (!payload || !Array.isArray(payload.schedules)) throw new Error('schedules 없음');
+      return { schedules: payload.schedules, updatedAt: Number(payload.updatedAt) || 0 };
+    });
+  }
+
+  function syncSchedules(state) {
+    return loadGcal().then(function (data) {
+      var changed = mergeGcal(state, data.schedules);
+      state.gcalSyncedAt = Date.now();
+      state.gcalUpdatedAt = data.updatedAt;
+      save(state);
+      return { changed: changed, count: data.schedules.length, updatedAt: data.updatedAt };
+    });
+  }
+
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
   function migrate(saved) {
@@ -348,6 +488,8 @@
         if (!Array.isArray(saved[k])) saved[k] = clone(seed[k]);
       });
       if (!saved.lectureChecks || typeof saved.lectureChecks !== 'object') saved.lectureChecks = {};
+      /* 2026-12-15: 📅 일정·알림 — 앱에서 지운 캘린더 일정 id 기록 */
+      if (!Array.isArray(saved.deletedGcalIds)) saved.deletedGcalIds = [];
 
       /* 2026-12-15: 💻 디지털 탭은 사진·영상 정리와 쇼츠만 남겼습니다. 없는 묶음만 기본값으로 채우고,
          옛 youtube·nomad·clip·coupas 값은 지우지 않고 그대로 둡니다. */
@@ -376,5 +518,12 @@
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 사생활 보호 모드 등 */ }
   }
 
-  window.SOStore = { load: load, save: save, KEY: KEY };
+  window.SOStore = {
+    load: load,
+    save: save,
+    syncSchedules: syncSchedules,
+    forgetGcal: forgetGcal,
+    KEY: KEY,
+    GCAL_API: GCAL_API
+  };
 })();
