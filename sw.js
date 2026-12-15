@@ -1,6 +1,6 @@
 /* 선정 비서실 — 오프라인 캐시 (서비스 워커)
    홈 화면에 추가한 뒤 인터넷이 잠깐 끊겨도 열리도록 정적 파일만 저장합니다. */
-var CACHE = 'seonjeong-office-v28';
+var CACHE = 'seonjeong-office-v29';
 
 var ASSETS = [
   './',
@@ -43,6 +43,11 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET' || req.url.indexOf('http') !== 0) return;
+
+  /* 다른 곳(Supabase 등)으로 가는 요청은 이 오피스의 캐시를 타지 않고 네트워크로 바로 갑니다.
+     (일정·알림의 Google 캘린더 자동 동기화가 매번 새 값을 받도록) */
+  var here = self.location.origin;
+  if (req.url.indexOf(here + '/') !== 0) return;
 
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
