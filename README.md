@@ -20,9 +20,10 @@
 - 데이터는 `js/data.js`의 `window.SOBooks`(표시 전용 — 캠프·맛집 카드와 같은 방식), 그리기는 `js/app.js`의 `booksCard()` · `bookItem()`, 스타일은 `styles.css`의 `.book-*`(720px 이상 2열, 지금처럼 책이 1권이면 한 줄을 꽉 채움)
 - **표시 전용이라 저장소 마이그레이션은 없습니다** — 이미 열어 둔 폰·태블릿도 앱을 새로 열면 그대로 보이고, 가족 행사·생활 할 일·KBS·캠프·맛집 카드와 오피스 숫자(집·생활 5)는 그대로입니다. 책이 늘면 `SOBooks.items`에 한 권씩 더하면 됩니다
 - `sw.js` 캐시 `v29` → **`v30`**
-- 🚚 배포: GitHub API·`git` 이 `403 GitHub is not connected` 라 브라우저 GitHub 로그인 세션으로 웹 UI 업로드 — `main` · `gh-pages` 두 브랜치에 `styles.css` · `sw.js` · `js/app.js` · `js/data.js` · `README.md`
+- 🚚 배포: GitHub API·`git` 이 `403 GitHub is not connected` 라 브라우저 GitHub 로그인 세션으로 웹 UI 업로드 — `main` `ee96a14`(js) · `08e576a`(styles·sw·README), `gh-pages` `f243e5a`(js) · `d5cd988`(styles·sw·README). `index.html`·`js/store.js` 는 변경 없어 올리지 않았습니다
 - 검증: 로컬 390×844 · 1024×768 · 360×780 실브라우저(PIN `0613`) **33/33**(`scripts/office_v30_local_check.py`) — 카드 제목·`1권`·책 정보·가격·요약·`12/18 메모`·카드 순서(생활 할 일 → 읽을 책 → 캠프 → 맛집), 기존 카드 회귀, 서비스워커 `seonjeong-office-v30`, 새로고침 뒤 유지, 가로 넘침 0, 콘솔·페이지 오류 0
-- 스크린샷: `../secretary-office-shots/2026-12-18-v30-local/` — `390-home-book-card.png` · `390-home-full.png` · `1024-home-book-card.png` · `1024-home-full.png`
+- 라이브 `https://suniquekim84-gif.github.io/sunique/` (PIN `0613`) 390×844 · 1024×768 실브라우저 **38/38**(`scripts/office_v30_live_check.py`) — 라이브 `sw.js`·`styles.css`·`js/app.js`·`js/data.js` = 로컬 md5 일치, 서비스워커 `seonjeong-office-v30` 제어, 카드 정보·`12/18 메모`·카드 순서·기존 카드 전부 동일, 가로 넘침 0, 콘솔·페이지 오류 0, 실패 요청 0
+- 스크린샷: `../secretary-office-shots/2026-12-18-v30-local/` — `390-home-book-card.png` · `390-home-full.png` · `1024-home-book-card.png` · `1024-home-full.png` · 라이브 `../downloads/sunique-v30-home-book-390.png` · `../secretary-office-shots/2026-12-18-v30-live/`
 
 ## 2026-12-15 저녁 — 📅 일정·알림 달력을 Google 캘린더와 자동 동기화 (캐시 v29)
 
