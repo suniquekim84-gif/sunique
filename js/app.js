@@ -708,6 +708,47 @@
     '</section>';
   }
 
+  /* ---------- 📚 읽을 책 카드 (집·생활 · 표시 전용) ---------- */
+  /* 2026-12-18 선정 님이 "서늘한대화 책읽어보기" → "메모"라고 해 《서늘한 대화》를 읽을 책으로 적어 뒀습니다.
+     책 내용은 data.js의 window.SOBooks(표시 전용)에서 그립니다. */
+  function bookItem(b) {
+    return '<article class="book">' +
+      '<div class="book-top">' +
+        '<h3 class="book-name">《' + esc(b.title) + '》</h3>' +
+        (b.addedAt ? '<span class="book-badge">' + esc(md(b.addedAt)) + ' 메모</span>' : '') +
+      '</div>' +
+      (b.sub ? '<p class="book-sub">' + esc(b.sub) + '</p>' : '') +
+      '<p class="book-line"><span class="book-k">지은이</span>' + esc(b.author) +
+        (b.publisher ? ' · ' + esc(b.publisher) : '') +
+        (b.pubDate ? ' · ' + esc(b.pubDate) + ' 출간' : '') +
+        (b.pages ? ' · ' + esc(b.pages) : '') +
+      '</p>' +
+      ((b.listPrice || b.salePrice)
+        ? '<p class="book-line"><span class="book-k">가격</span>' +
+            (b.listPrice ? '정가 ' + esc(b.listPrice) : '') +
+            (b.listPrice && b.salePrice ? ' → ' : '') +
+            (b.salePrice ? '<b class="book-sale">' + esc(b.salePrice) + '</b>' : '') +
+          '</p>'
+        : '') +
+      (b.summary ? '<p class="book-sum">' + esc(b.summary) + '</p>' : '') +
+    '</article>';
+  }
+
+  function booksCard() {
+    var books = window.SOBooks;
+    if (!books || !Array.isArray(books.items) || !books.items.length) return '';
+
+    return '<section class="card book-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">📚 읽을 책</span>' +
+        '<span class="card-hint">' + books.items.length + '권</span>' +
+      '</div>' +
+      '<p class="book-lead">읽고 싶어 적어 둔 책 메모예요</p>' +
+      '<div class="book-grid">' + books.items.map(bookItem).join('') + '</div>' +
+      '<p class="book-foot">' + (books.checkedAt ? esc(md(books.checkedAt)) + ' 기준 · ' : '') + '서점 정보는 바뀔 수 있어요</p>' +
+    '</section>';
+  }
+
   /* ---------- 📖 KBS 한국어능력시험 공부 카드 (집·생활) ---------- */
   function kbsCard() {
     var today = todayStr();
@@ -791,6 +832,7 @@
         '</section>' +
       '</div>' +
     '</div>' +
+    booksCard() +
     campCard() +
     eatsCard();
   }
