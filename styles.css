@@ -710,6 +710,44 @@ a { color: inherit; }
 .eat-tel { color: #8A6A2E; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
 .eat-foot { margin: 12px 4px 2px; font-size: 11.5px; font-weight: 700; color: #B3A794; text-align: center; }
 
+/* 📚 읽을 책 */
+.book-card { margin-top: 16px; }
+.book-lead { margin: -4px 6px 12px; font-size: 12px; font-weight: 700; color: #A2947F; line-height: 1.5; }
+.book-grid { display: grid; gap: 14px; }
+.book {
+  padding: 14px;
+  border-radius: 16px;
+  background: #FDFAF2;
+  border: 1px solid #F2E8D6;
+}
+.book-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.book-name { margin: 0; font-size: 15px; font-weight: 800; color: #332B22; letter-spacing: -0.02em; line-height: 1.4; overflow-wrap: anywhere; }
+.book-badge {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 3px 8px;
+  background: #FDEBC8;
+  color: #8A5B12;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.book-sub { margin: 5px 0 0; font-size: 12.5px; font-weight: 700; color: #6E6252; line-height: 1.5; overflow-wrap: anywhere; }
+.book-line { margin: 6px 0 0; font-size: 12px; font-weight: 700; color: #6E6252; line-height: 1.5; overflow-wrap: anywhere; }
+.book-k {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #A2947F;
+  letter-spacing: 0.06em;
+}
+.book-sale { color: #2F6B44; font-weight: 800; }
+.book-sum { margin: 8px 0 0; font-size: 12px; font-weight: 700; color: #94897B; line-height: 1.6; overflow-wrap: anywhere; }
+.book-foot { margin: 12px 4px 2px; font-size: 11.5px; font-weight: 700; color: #B3A794; text-align: center; }
+@media (min-width: 720px) { .book-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; } }
+
 /* ---------- 디지털 ---------- */
 .dig-card { background: linear-gradient(165deg, #FCFDFF 0%, #F2F7FD 62%, #E7F0FB 100%); border-color: #DCE7F4; }
 .dig-hero { display: flex; align-items: center; gap: 12px; padding: 4px 4px 12px; }
