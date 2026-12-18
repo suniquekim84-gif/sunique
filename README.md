@@ -20,8 +20,11 @@
 - 데이터는 `js/data.js`의 `window.SOBooks.items`에 `bk2` 한 권만 더했습니다. `js/app.js`·`styles.css`는 그대로입니다(`.book-grid`는 720px 이상 2열, 폰은 한 줄씩)
 - **표시 전용이라 저장소 마이그레이션은 없습니다** — 이미 열어 둔 폰·태블릿도 앱을 새로 열면 그대로 보이고, 가족 행사·생활 할 일·KBS·캠프·맛집 카드와 오피스 숫자(집·생활 5)는 그대로입니다
 - `sw.js` 캐시 `v30` → **`v31`**
-- 🚚 배포: GitHub API·`git` 이 `403 GitHub is not connected` 라 브라우저 GitHub 로그인 세션으로 웹 UI 업로드 (커밋 해시는 아래 검증 줄에)
-- 검증: 아래 v31 검증 기록 참고 — 로컬·라이브 실브라우저(PIN `0613`)에서 2권 표시·카드 순서·기존 카드 회귀·가로 넘침 0·콘솔·페이지 오류 0 확인
+- 🚚 배포: GitHub API·`git` 이 `403 GitHub is not connected` 라 브라우저 GitHub 로그인 세션으로 웹 UI 업로드 — `main` `e31e78a`(sw·README) · `2b30c84`(js/data.js), `gh-pages` `933b989`(sw·README) · `5063a79`(js/data.js). `index.html`·`js/app.js`·`js/store.js`·`styles.css` 는 변경 없어 올리지 않았습니다
+- 검증: 로컬 390×844 · 1024×768 · 360×780 실브라우저(PIN `0613`) **38/38**(`scripts/office_v31_local_check.py`) — `2권` 힌트·두 권 정보·`12/18 메모`·390에서 세로 1열 / 1024에서 2열, 카드 순서(생활 할 일 → 읽을 책 → 캠프 → 맛집), 기존 카드 회귀, 서비스워커 `seonjeong-office-v31`, 새로고침 뒤 유지, 가로 넘침 0, 콘솔·페이지 오류 0
+- 라이브 `https://suniquekim84-gif.github.io/sunique/` (PIN `0613`) 390×844 · 1024×768 실브라우저 **44/44**(`scripts/office_v31_live_check.py`) — 라이브 `sw.js`·`styles.css`·`js/app.js`·`js/data.js`·`README.md` = 로컬 md5 일치, 서비스워커 `seonjeong-office-v31` 제어, 두 권 정보·`12/18 메모`·카드 순서·기존 카드·6개 탭 전부 동일, 가로 넘침 0, 콘솔·페이지 오류 0, 실패 요청 0
+- Supabase `jjini_sync` `id=3`(캘린더 동기화)은 배포 전후 **payload 해시 동일**(일정 30건 그대로, `updatedAt` 2026-12-18 00:09 KST) — 이번 작업에서 건드리지 않았습니다
+- 스크린샷: `../secretary-office-shots/2026-12-18-v31-local/` — `390-home-book-card.png` · `390-home-full.png` · `1024-home-book-card.png` · `1024-home-full.png` · 라이브 `../downloads/sunique-v31-home-book-390.png` · `../secretary-office-shots/2026-12-18-v31-live/`
 
 ## 2026-12-18 — 📚 집·생활 《서늘한 대화》 읽을 책 메모 (캐시 v30)
 
