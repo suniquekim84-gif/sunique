@@ -1015,6 +1015,91 @@ a { color: inherit; }
 .study-mini.is-done .mini-title { text-decoration: line-through; color: #B3A795; }
 .study-mini .mini-title { white-space: normal; overflow: visible; line-height: 1.35; word-break: keep-all; }
 
+/* 📖 KBS 한권끝장 · 전 영역 순환 플랜 */
+.kbs-plan-card { background: linear-gradient(168deg, #FFFFFF 0%, #FBF8EF 55%, #F5EFDF 100%); border-color: #ECE1C9; }
+.kbs-plan-card .card-head { padding-bottom: 9px; }
+.kbs-plan-card .card-title { letter-spacing: 0.1em; line-height: 1.45; }
+.kp-target {
+  margin: 0 6px 6px;
+  padding: 6px 11px;
+  border-radius: 12px;
+  background: #F8EFD9;
+  border: 1px solid #E8D6AE;
+  font-size: 12px;
+  font-weight: 800;
+  color: #6B4A18;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.kp-status {
+  margin: 0 6px 9px;
+  padding: 6px 11px;
+  border-radius: 12px;
+  background: #FFF8E7;
+  border: 1px solid #F1E3C4;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #866330;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.kp-warm {
+  margin: 0 0 9px;
+  padding: 9px 12px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #FFF3D6, #FFF9EC);
+  border: 1px solid #F1DEB6;
+}
+.kp-warm-label, .kp-finish-label {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #A5762A;
+  background: #FBE6BB;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.kp-warm-main { margin: 6px 0 0; font-size: 13.5px; font-weight: 800; color: #3D342B; letter-spacing: -0.02em; }
+.kp-warm-detail { margin: 3px 0 0; font-size: 11.5px; font-weight: 700; color: #8C7A5E; line-height: 1.5; overflow-wrap: anywhere; }
+.kp-sec { margin: 0 4px 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; color: #B09C7C; }
+.kp-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.kp-day {
+  padding: 7px 10px;
+  border-radius: 13px;
+  background: #FFFDF8;
+  border: 1px solid #F0E6D2;
+}
+.kp-day.is-rest { background: #F6FAF5; border-color: #DDEBDD; }
+.kp-day-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.kp-day-badge {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #FFFDF7;
+  background: #B98A45;
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.kp-day.is-rest .kp-day-badge { background: #6FA083; }
+.kp-day-name { font-size: 13px; font-weight: 800; color: #3D342B; letter-spacing: -0.02em; }
+.kp-day-range { font-size: 12px; font-weight: 800; color: #6A5837; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.kp-day.is-rest .kp-day-range { color: #466B53; }
+.kp-day-note { margin: 3px 0 0; font-size: 11.5px; font-weight: 700; color: #94897B; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.kp-finish {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 15px;
+  background: #F6FAF5;
+  border: 1px dashed #CFE3D3;
+}
+.kp-finish-label { color: #3A7A58; background: #DFF0E4; }
+.kp-finish-text { margin: 6px 0 0; font-size: 12px; font-weight: 800; color: #3F5C49; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+
 /* ---------- 호주 ---------- */
 .au-card { background: linear-gradient(165deg, #FFFDF6 0%, #FFF6DF 60%, #FBEBC6 100%); border-color: #F3E3BE; }
 .au-hero { display: flex; align-items: center; gap: 12px; position: relative; padding: 4px 4px 8px; }
