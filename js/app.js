@@ -791,6 +791,49 @@
     '</section>';
   }
 
+  /* ---------- 📖 KBS 한권끝장 · 전 영역 순환 플랜 카드 (집·생활 · 표시 전용) ---------- */
+  /* 2026-12-20 선정 님이 "내 비서실 앱에도 넣어 주고"라고 해 집·생활 탭 KBS 공부 카드
+     바로 아래에 접힘 없이 펼쳐 보여 줍니다. 내용은 data.js의 window.SOKbsPlan에서 그립니다. */
+  function kbsPlanCard() {
+    var plan = window.SOKbsPlan;
+    if (!plan || !Array.isArray(plan.days) || !plan.days.length) return '';
+
+    var w = plan.warmup || {};
+    var f = plan.finish || {};
+    var days = plan.days.map(function (d) {
+      return '<li class="kp-day' + (d.rest ? ' is-rest' : '') + '">' +
+        '<div class="kp-day-top">' +
+          '<span class="kp-day-badge">' + esc(d.day) + '</span>' +
+          '<span class="kp-day-name">' + esc(d.name) + '</span>' +
+          '<span class="kp-day-range">' + esc(d.range) + '</span>' +
+        '</div>' +
+        (d.note ? '<p class="kp-day-note">' + esc(d.note) + '</p>' : '') +
+      '</li>';
+    }).join('');
+
+    return '<section class="card kbs-plan-card" aria-label="KBS 한권끝장 전 영역 순환 플랜">' +
+      '<div class="card-head">' +
+        '<span class="card-title">📖 KBS 한권끝장 · 전 영역 순환 플랜</span>' +
+        '<span class="card-hint">7일 순환</span>' +
+      '</div>' +
+      (plan.target ? '<p class="kp-target">' + esc(plan.target) + '</p>' : '') +
+      (plan.status ? '<p class="kp-status">' + esc(plan.status) + '</p>' : '') +
+      '<div class="kp-warm">' +
+        '<span class="kp-warm-label">' + esc(w.label || '') + '</span>' +
+        '<p class="kp-warm-main">' + esc(w.main || '') + '</p>' +
+        (w.detail ? '<p class="kp-warm-detail">' + esc(w.detail) + '</p>' : '') +
+      '</div>' +
+      '<p class="kp-sec">7일 순환 루틴</p>' +
+      '<ol class="kp-days">' + days + '</ol>' +
+      (f.text
+        ? '<div class="kp-finish">' +
+            '<span class="kp-finish-label">' + esc(f.label || '') + '</span>' +
+            '<p class="kp-finish-text">' + esc(f.text) + '</p>' +
+          '</div>'
+        : '') +
+    '</section>';
+  }
+
   function homeView() {
     var events = pendSchedules().filter(function (s) { return isCat(s, 'family'); }).slice(0, 6);
     var choresLeft = state.chores.filter(function (c) { return !c.done; }).length;
@@ -811,6 +854,7 @@
 
       '<div class="stack">' +
         kbsCard() +
+        kbsPlanCard() +
         '<section class="card">' +
           '<div class="card-head">' +
             '<span class="card-title">HOME · 생활 할 일</span>' +
