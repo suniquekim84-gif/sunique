@@ -1509,6 +1509,94 @@
     '</section>';
   }
 
+  /* 🎯 응모 전략 플랜 카드 (2026-12-22 추가 · 표시 전용)
+     이미지는 탭하면 기존 좌석표 라이트박스로 크게 보고(210% 확대), 아래에는 좌석별 예상 수량과
+     ① CD 구매자 선행 · ② JPFC 선행 응모 표를 요약해 둡니다. 체크·입력 없이 그대로 보입니다. */
+  function jpApplyPlanCard() {
+    var jp = window.SOJapan || {};
+    var ap = jp.applyPlan;
+    if (!ap) return '';
+    var img = ap.image || {};
+    var label = img.label || ap.title;
+
+    var thumb = img.file
+      ? '<button type="button" class="jp-plan-thumb" data-act="open-seat"' +
+          ' data-src="' + esc(img.file) + '" data-label="' + esc(label) + '"' +
+          ' aria-label="' + esc(label) + ' 크게 보기">' +
+          '<span class="jp-plan-frame"><img src="' + esc(img.file) + '" alt="' + esc(label) + '"' +
+            (img.w ? ' width="' + img.w + '" height="' + img.h + '"' : '') + ' decoding="async"></span>' +
+          '<span class="jp-plan-zoom">🔍 크게 보기</span>' +
+        '</button>'
+      : '';
+
+    var seats = '<div class="jp-plan-seats">' +
+      '<div class="jp-plan-sec-head">' +
+        '<span class="jp-plan-sec-t">' + esc(ap.seatsTitle) + '</span>' +
+        '<span class="jp-plan-sec-total">' + esc(ap.seatsTotal) + '</span>' +
+      '</div>' +
+      '<div class="jp-plan-seat-grid">' +
+        (ap.seats || []).map(function (s) {
+          return '<div class="jp-plan-seat t-' + esc(s.tone) + '">' +
+            '<b class="jp-plan-seat-g">' + esc(s.grade) + '</b>' +
+            '<span class="jp-plan-seat-n">' + esc(s.count) + '</span>' +
+            '<span class="jp-plan-seat-p">' + esc(s.pct) + '</span>' +
+          '</div>';
+        }).join('') +
+      '</div>' +
+    '</div>';
+
+    function apGroup(g) {
+      var prefCount = (g.rows && g.rows[0] && g.rows[0].prefs) ? g.rows[0].prefs.length : 0;
+      var cols = [g.dateHead || '날짜', '신청자'];
+      for (var i = 1; i <= prefCount; i++) cols.push(i + '지망');
+      cols.push('매수');
+      return '<div class="jp-ap-group t-' + esc(g.tone) + '">' +
+        '<p class="jp-ap-gname"><b>' + esc(g.key) + '.</b> ' + esc(g.name) + '</p>' +
+        '<div class="jp-ap-table c' + cols.length + '">' +
+          '<div class="jp-ap-tr jp-ap-head">' + cols.map(function (c) {
+            return '<span>' + esc(c) + '</span>';
+          }).join('') + '</div>' +
+          (g.rows || []).map(function (r) {
+            return '<div class="jp-ap-tr">' +
+              '<span class="jp-ap-date">' + esc(r.date) + '</span>' +
+              '<span class="jp-ap-who">' + esc(r.who) + '</span>' +
+              (r.prefs || []).map(function (p) { return '<span class="jp-ap-pref">' + esc(p) + '</span>'; }).join('') +
+              '<span class="jp-ap-qty">' + esc(r.qty) + '</span>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+    }
+
+    var roundsHtml = '';
+    (ap.rounds || []).forEach(function (rd, idx) {
+      if (idx > 0 && ap.between) {
+        roundsHtml += '<p class="jp-plan-between">' + esc(ap.between) + '</p>';
+      }
+      roundsHtml += '<div class="jp-ap-round">' +
+        '<div class="jp-ap-round-head">' +
+          '<span class="jp-ap-round-no">' + esc(rd.no) + '</span>' +
+          '<span class="jp-ap-round-name">' + esc(rd.name) +
+            (rd.sub ? ' <em>— ' + esc(rd.sub) + '</em>' : '') + '</span>' +
+        '</div>' +
+        (rd.groups || []).map(apGroup).join('') +
+        (rd.foot ? '<p class="jp-ap-foot">' + esc(rd.foot) + '</p>' : '') +
+      '</div>';
+    });
+
+    return '<section class="card jp-card jp-plan-card">' +
+      '<div class="card-head">' +
+        '<span class="card-title">🎯 ' + esc(ap.title) + '</span>' +
+        '<span class="card-hint">2단계 · 8건</span>' +
+      '</div>' +
+      '<p class="jp-plan-event"><b>' + esc(ap.eventTitle) + '</b>' +
+        '<span>📅 공연 응모 날짜 ' + esc(ap.dates) + '</span></p>' +
+      thumb +
+      seats +
+      roundsHtml +
+    '</section>';
+  }
+
   function jpView() {
     var jp = window.SOJapan;
     if (!jp) return '<p class="empty-line">일본 플래너 데이터를 찾지 못했어요.</p>';
@@ -1541,6 +1629,8 @@
         '<p class="jp-sec">' + esc(jp.targetsTitle) + ' <span>💜 ' + esc(jp.targetsNote) + '</span></p>' +
         '<div class="jp-targets">' + jp.targets.map(jpTargetCard).join('') + '</div>' +
       '</section>' +
+
+      jpApplyPlanCard() +
 
       '<section class="card jp-card">' +
         '<div class="card-head">' +
