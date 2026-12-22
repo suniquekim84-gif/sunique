@@ -746,6 +746,73 @@ window.SOJapan = {
     '본인 명의 및 멤버십 유효기간 확인'
   ],
 
+  /* 🎯 응모 전략 플랜 (2026-12-22 추가 · 표시 전용)
+     선정 님이 보낸 최종 수정본 이미지(attachments/2026-12-22/43846-7d6fcd0c5e0c45c2bb27c8f6379b2edd.jpg)를
+     assets/bts-japan-apply-plan.jpg 로 복사해, 이미지 + 요약 표를 한 카드에 보여 줍니다.
+     신청자 표기는 이미지 그대로 '선정' · '은영 언니'만 쓰고, 좌석별 예상 수량은 국립경기장 총 80,000석 기준입니다. */
+  applyPlan: {
+    title: '응모 전략 플랜 (4/10 · 4/24)',
+    eventTitle: 'BTS ARIRANG IN JAPAN',
+    dates: '2027년 4월 10일(토), 4월 24일(토)',
+    image: {
+      file: 'assets/bts-japan-apply-plan.jpg',
+      label: 'BTS ARIRANG IN JAPAN 응모 전략 플랜',
+      w: 1172, h: 2048
+    },
+    seatsTitle: '국립경기장 좌석별 예상 수량',
+    seatsTotal: '합계 80,000석',
+    seats: [
+      { grade: 'VVIP', count: '4,000석', pct: '5.0%', tone: 'vvip' },
+      { grade: 'VIP', count: '13,000석', pct: '16.3%', tone: 'vip' },
+      { grade: 'SS', count: '19,000석', pct: '23.8%', tone: 'ss' },
+      { grade: 'S', count: '42,500석', pct: '53.1%', tone: 's' },
+      { grade: 'A', count: '1,500석', pct: '1.9%', tone: 'a' }
+    ],
+    between: '↓ 두 날짜 모두 미당첨 시 ↓',
+    rounds: [
+      {
+        no: '1', name: 'CD 구매자 선행', sub: '두 좌석 그룹 동시 도전',
+        foot: '※ 총 4건 응모 예정',
+        groups: [
+          {
+            key: 'A', name: 'VIP 좌석 그룹', tone: 'vip', dateHead: '구분',
+            rows: [
+              { date: '4월 10일(토)', who: '선정', prefs: ['VIP', 'VVIP'], qty: '3매' },
+              { date: '4월 24일(토)', who: '선정', prefs: ['VIP', 'VVIP'], qty: '3매' }
+            ]
+          },
+          {
+            key: 'B', name: '일반 좌석 그룹', tone: 'normal', dateHead: '구분',
+            rows: [
+              { date: '4월 10일(토)', who: '선정', prefs: ['S석', 'SS석', 'A석'], qty: '4매' },
+              { date: '4월 24일(토)', who: '선정', prefs: ['S석', 'SS석', 'A석'], qty: '4매' }
+            ]
+          }
+        ]
+      },
+      {
+        no: '2', name: 'JPFC 선행', sub: '두 좌석 그룹 동시 도전',
+        foot: '※ JPFC 선행 총 4건 응모 예정',
+        groups: [
+          {
+            key: 'A', name: 'VIP 좌석 그룹', tone: 'vip', dateHead: '날짜',
+            rows: [
+              { date: '4월 10일(토)', who: '은영 언니', prefs: ['VIP', 'VVIP'], qty: '3매' },
+              { date: '4월 24일(토)', who: '선정', prefs: ['VIP', 'VVIP'], qty: '3매' }
+            ]
+          },
+          {
+            key: 'B', name: '일반 좌석 그룹', tone: 'normal', dateHead: '날짜',
+            rows: [
+              { date: '4월 10일(토)', who: '은영 언니', prefs: ['S석', 'SS석', 'A석'], qty: '4매' },
+              { date: '4월 24일(토)', who: '선정', prefs: ['S석', 'SS석', 'A석'], qty: '4매' }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+
   /* 🏨 숙소 — 2026-12-14 기준 (표시 전용)
      · 4/24(토)~4/25(일) 1박: 아파트먼트 호텔 신주쿠 — 2026-12-13 예약 완료
      · 4/10(토)~4/11(일) 1박: 미예약 — 티켓 당첨 확인 후 진행 예정
