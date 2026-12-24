@@ -747,9 +747,9 @@ window.SOJapan = {
   ],
 
   /* 🎯 응모 전략 플랜 (2026-12-22 추가 · 표시 전용)
-     선정 님이 보낸 최종 수정본 이미지(attachments/2026-12-22/43846-7d6fcd0c5e0c45c2bb27c8f6379b2edd.jpg)를
+     선정 님이 보낸 최신 이미지(attachments/2026-12-24/44020-aae06cd41b9f4d5687f27fff204eb919.jpg)를
      assets/bts-japan-apply-plan.jpg 로 복사해, 이미지 + 요약 표를 한 카드에 보여 줍니다.
-     신청자 표기는 이미지 그대로 '선정' · '은영 언니'만 쓰고, 좌석별 예상 수량은 국립경기장 총 80,000석 기준입니다. */
+     신청자 표기는 이미지 그대로 '선정' · '덕메 1'만 쓰고, 좌석별 예상 수량은 국립경기장 총 80,000석 기준입니다. */
   applyPlan: {
     title: '응모 전략 플랜 (4/10 · 4/24)',
     eventTitle: 'BTS ARIRANG IN JAPAN',
@@ -757,7 +757,7 @@ window.SOJapan = {
     image: {
       file: 'assets/bts-japan-apply-plan.jpg',
       label: 'BTS ARIRANG IN JAPAN 응모 전략 플랜',
-      w: 1172, h: 2048
+      w: 1174, h: 2048
     },
     seatsTitle: '국립경기장 좌석별 예상 수량',
     seatsTotal: '합계 80,000석',
@@ -797,14 +797,14 @@ window.SOJapan = {
           {
             key: 'A', name: 'VIP 좌석 그룹', tone: 'vip', dateHead: '날짜',
             rows: [
-              { date: '4월 10일(토)', who: '은영 언니', prefs: ['VIP', 'VVIP'], qty: '3매' },
+              { date: '4월 10일(토)', who: '덕메 1', prefs: ['VIP', 'VVIP'], qty: '3매' },
               { date: '4월 24일(토)', who: '선정', prefs: ['VIP', 'VVIP'], qty: '3매' }
             ]
           },
           {
             key: 'B', name: '일반 좌석 그룹', tone: 'normal', dateHead: '날짜',
             rows: [
-              { date: '4월 10일(토)', who: '은영 언니', prefs: ['S석', 'SS석', 'A석'], qty: '4매' },
+              { date: '4월 10일(토)', who: '덕메 1', prefs: ['S석', 'SS석', 'A석'], qty: '4매' },
               { date: '4월 24일(토)', who: '선정', prefs: ['S석', 'SS석', 'A석'], qty: '4매' }
             ]
           }
